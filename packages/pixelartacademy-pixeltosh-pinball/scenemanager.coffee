@@ -137,6 +137,9 @@ class Pinball.SceneManager
 
   getPartOfType: (partType) ->
     _.find @parts(), (part) => part instanceof partType
+  
+  getPartsOfType: (partType) ->
+    _.filter @parts(), (part) => part instanceof partType
 
   _addPart: (playfieldPartId, partData) ->
     partClass = _.thingClass partData.type

@@ -8,7 +8,7 @@ class Pinball.Interface.Actions.Rename extends Pinball.Interface.Actions.Action
 
   enabled: ->
     return unless project = @pinball.projectDocument()
-    Pinball.Project.editable() and project.name and project.profileId is LOI.adventure.profileId()
+    Pinball.Project.editable() and project.name? and project.profileId is LOI.adventure.profileId()
 
   execute: ->
     return unless @enabled()
@@ -28,6 +28,6 @@ class Pinball.Interface.Actions.Rename extends Pinball.Interface.Actions.Action
       ]
 
     return unless result?.buttonValue
-    name = result.inputValue
+    name = result.inputValue?.trim() or ''
 
     assetsProvider.setName name

@@ -8,7 +8,7 @@ class Pinball.Interface.Actions.Save extends Pinball.Interface.Actions.Action
 
   enabled: ->
     return unless project = @pinball.projectDocument()
-    Pinball.Project.editable() and not project.name
+    Pinball.Project.editable() and not project.name?
 
   execute: ->
     return unless @enabled()

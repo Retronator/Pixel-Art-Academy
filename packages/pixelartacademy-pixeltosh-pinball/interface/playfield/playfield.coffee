@@ -148,7 +148,7 @@ class Pinball.Interface.Playfield extends LOI.View
     @pinball.mouse()?.onMouseLeave event
 
   onPointerWheel: (event) ->
-    @pinball.cameraManager().changeDistanceByFactor 1.005 ** event.originalEvent.deltaY
+    @pinball.cameraManager()?.changeDistanceByFactor 1.005 ** event.originalEvent.deltaY
   
   onPointerDownDragArea: (event) ->
     @pinball.editorManager().startDrag @selectedPart()

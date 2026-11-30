@@ -8,7 +8,7 @@ class Pinball.Interface.Actions.Duplicate extends Pinball.Interface.Actions.Acti
 
   enabled: ->
     return unless project = @pinball.projectDocument()
-    Pinball.Project.editable() and project.name
+    Pinball.Project.editable() and project.name?
 
   execute: ->
     return unless @enabled()
@@ -29,7 +29,7 @@ class Pinball.Interface.Actions.Duplicate extends Pinball.Interface.Actions.Acti
 
     return unless result?.buttonValue
 
-    name = result.inputValue
+    name = result.inputValue?.trim() or ''
     projectId = project.duplicateAssetsProvider assetsProvider, {name}
 
     # Restart with the player's new copy of the machine.

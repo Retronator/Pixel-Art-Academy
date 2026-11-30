@@ -1,6 +1,9 @@
 <template name="PixelArtAcademy.Pixeltosh.Programs.Pinball.Interface.Backbox">
   <div class="pixelartacademy-pixeltosh-programs-pinball-interface-backbox">
     {{#with pinball.gameManager}}
+      {{#if machineName}}
+        <p class="machine-name">{{machineName}}</p>
+      {{/if}}
       {{#if isGameOver}}
         <p>GAME OVER</p>
       {{else}}

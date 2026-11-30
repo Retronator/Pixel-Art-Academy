@@ -40,7 +40,7 @@ class PAA.Practice.Project.AssetsProvider extends PAA.Practice.AssetsProvider
       $set:
         lastEditTime: new Date
 
-    if name
+    if name?
       modifier.$set.name = name
 
     else

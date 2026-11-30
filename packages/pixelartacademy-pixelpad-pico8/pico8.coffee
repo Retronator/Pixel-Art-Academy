@@ -6,6 +6,7 @@ PAA = PixelArtAcademy
 LM = PixelArtAcademy.LearnMode
 
 class PAA.PixelPad.Apps.Pico8 extends PAA.PixelPad.App
+  # selectingPreviousCartridgeVariantWasTried: boolean whether the player has accessed a previous cartridge variant
   @id: -> 'PixelArtAcademy.PixelPad.Apps.Pico8'
   @url: -> 'pico8'
 
@@ -28,6 +29,12 @@ class PAA.PixelPad.Apps.Pico8 extends PAA.PixelPad.App
   "
 
   @initialize()
+
+  @getApp: ->
+    return unless pixelPad = LOI.adventure.getCurrentThing PAA.PixelPad
+    return unless currentApp = pixelPad.os.currentApp()
+    return unless currentApp instanceof @
+    currentApp
 
   constructor: ->
     super arguments...

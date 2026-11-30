@@ -8,6 +8,9 @@ class PAA.Pixeltosh.OS.FileSystem.ProjectFile extends PAA.Pixeltosh.OS.FileSyste
     @options.renameEnabled ?= => @_editingEnabled()
     @options.onRename ?= (os) => @_onRename os
 
+    @options.duplicateEnabled ?= => @_editingEnabled()
+    @options.onDuplicate ?= (os) => @_onDuplicate os
+
     @options.deleteEnabled ?= => @_editingEnabled()
     @options.onDelete ?= (os) => @_onDelete os
 
@@ -37,9 +40,33 @@ class PAA.Pixeltosh.OS.FileSystem.ProjectFile extends PAA.Pixeltosh.OS.FileSyste
       ]
 
     return unless result?.buttonValue
-    return unless name = result.inputValue?.trim()
+    name = result.inputValue?.trim() or ''
 
     assetsProvider.setName name
+
+  _onDuplicate: (os) ->
+    {projectClassId, projectId} = @data()
+    projectClass = LOI.Adventure.Thing.getClassForId projectClassId
+
+    return unless project = projectClass.getWorkbenchInstance()
+    assetsProvider = project.getAssetsProvider projectId
+
+    result = await os.showInputDialog
+      prompt: => project.duplicateAssetsProviderInstructions()
+      maxLength: PAA.Practice.Project.nameMaxLength
+      buttons: [
+        text: "Duplicate"
+        value: true
+      ,
+        text: "Cancel"
+        value: false
+        cancel: true
+      ]
+
+    return unless result?.buttonValue
+    name = result.inputValue?.trim() or ''
+
+    project.duplicateAssetsProvider assetsProvider, {name}
 
   _onDelete: (os) ->
     {projectClassId, projectId} = @data()

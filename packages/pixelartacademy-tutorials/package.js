@@ -99,7 +99,6 @@ Package.onUse(function(api) {
 
   api.addFile('drawing/elementsofart/shape/errorinstruction');
   api.addFile('drawing/elementsofart/shape/referencestrayinstruction');
-  api.addFile('drawing/elementsofart/shape/cleanupconstructionlinesinstruction');
   api.addFile('drawing/elementsofart/shape/requiredrampinstruction');
 
   api.addFile('drawing/elementsofart/shape/basicshapes');

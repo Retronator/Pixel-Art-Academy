@@ -151,9 +151,14 @@ class PAA.PixelPad.Apps.Drawing.Portfolio extends PixelArtAcademy.PixelPad.Apps.
         
         # Wait until there's no active asset (we're not on the clipboard anymore).
         return
+        
+      # Reset last hovered asset so that the current asset animates behind others (in its default state).
+      # Otherwise setting the new last asset in the next step will make it jump without user interaction.
+      @lastHoveredAsset null
       
       # Reveal the asset after transitions.
       @_revealTimeout = Meteor.setTimeout =>
+        @lastHoveredAsset waitingAsset
         @waitingAsset null
       ,
         750
