@@ -160,6 +160,11 @@ class StudyPlan.Blueprint extends AM.Component
                 @$blueprint().addClass 'animating'
                 camera = @camera()
                 
+                # Prepare for adding revealed tasks.
+                @_revealedState = StudyPlan.state('revealed') or {}
+                @_revealedState.taskIds ?= []
+                @_revealedState.goalIds ?= []
+                
                 for point in @_pointsWaitingToBeRevealed
                   # Center camera slightly to the right of the point if we're not close enough.
                   mapPosition = @constructor.TileMap.mapPosition point.globalPosition
@@ -168,6 +173,9 @@ class StudyPlan.Blueprint extends AM.Component
                   camera.setOrigin mapPosition if Math.abs(mapPosition.x - origin.x) > 100 or Math.abs(mapPosition.y - origin.y) > 100
                   
                   await @revealPoint point, true
+                  
+                # Save the new revealed state.
+                StudyPlan.state 'revealed', @_revealedState
                   
                 @initialRevealCompleted true
                 @revealAnimating false
@@ -263,10 +271,7 @@ class StudyPlan.Blueprint extends AM.Component
           
           if animate
             # Mark that the task was revealed.
-            revealed = StudyPlan.state('revealed') or {}
-            revealed.taskIds ?= []
-            revealed.taskIds.push taskPoint.task.id()
-            StudyPlan.state 'revealed', revealed
+            @_revealedState.taskIds.push taskPoint.task.id()
           
           @_pendingAnimationsCount @_pendingAnimationsCount() - 1
           return if @_animationRestarting
@@ -291,10 +296,7 @@ class StudyPlan.Blueprint extends AM.Component
           
           if animate
             # Mark that the goal was revealed.
-            revealed = StudyPlan.state('revealed') or {}
-            revealed.goalIds ?= []
-            revealed.goalIds.push goalId
-            StudyPlan.state 'revealed', revealed
+            @_revealedState.goalIds.push goalId
           
           @_pendingAnimationsCount @_pendingAnimationsCount() - 1
           return if @_animationRestarting

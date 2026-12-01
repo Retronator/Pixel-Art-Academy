@@ -11,7 +11,7 @@ class Chess.Interface.Actions.SelectChessSet extends Chess.Interface.Actions.Act
 
   projectDocument: -> PAA.Practice.Project.documents.findOne @projectId
 
-  displayName: -> @projectDocument()?.name or Chess.Project.defaultAssetsProviderName()
+  displayName: -> @projectDocument()?.name or Chess.Project.TwoDimensional.getTranslationInstance().defaultAssetsProviderName()
 
   active: -> Chess.currentProjectId() is @projectId
 

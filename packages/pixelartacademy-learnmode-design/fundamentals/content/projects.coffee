@@ -45,20 +45,23 @@ class LM.Design.Fundamentals.Content.Projects extends LM.Content
       super arguments...
       
       countCompletedAssets = (assetClasses) =>
-        return 0 unless projectId = PAA.Pico8.Cartridges.Invasion.Project.state 'activeProjectId'
-        return 0 unless project = PAA.Practice.Project.documents.findOne projectId
+        projects = PAA.Pico8.Cartridges.Invasion.Project.getCurrentProfileProjects()
+        return 0 unless projects.length
         
-        completedCount = 0
-        
-        for assetClass in assetClasses
-          assetId = assetClass.id()
-          continue unless asset = _.find project.assets, (asset) => asset.id is assetId
-          continue unless bitmap = LOI.Assets.Bitmap.documents.findOne asset.bitmapId
+        completedCounts = for project in projects
+          completedCount = 0
           
-          # We know the player has changed the bitmap if the history position is not zero.
-          completedCount++ if bitmap.historyPosition
-        
-        completedCount
+          for assetClass in assetClasses
+            assetId = assetClass.id()
+            continue unless asset = _.find project.assets, (asset) => asset.id is assetId
+            continue unless bitmap = LOI.Assets.Bitmap.documents.findOne asset.bitmapId
+            
+            # We know the player has changed the bitmap if the history position is not zero.
+            completedCount++ if bitmap.historyPosition
+          
+          completedCount
+          
+        _.max completedCounts
       
       @progress = new LM.Content.Progress.ManualProgress
         content: @

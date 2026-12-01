@@ -107,6 +107,8 @@ Package.onUse(function(api) {
   api.addFile('project/migrations/0000-projectthings');
   api.addFile('project/migrations/0001-publicpath');
   api.addFile('project/migrations/0002-repairprojectthings');
+  api.addFile('project/migrations/0003-removeemptyinvasiondocuments');
+  api.addFile('project/migrations/0004-removeemptypinballdocuments');
 
   // Challenges
 

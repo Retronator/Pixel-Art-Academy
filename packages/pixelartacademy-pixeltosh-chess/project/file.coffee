@@ -16,5 +16,5 @@ class Chess.Project.File extends PAA.Pixeltosh.OS.FileSystem.ProjectFile
 
   path: ->
     project = PAA.Practice.Project.documents.findOne @projectId
-    name = project?.name or _.titleCase Chess.Project.getWorkbenchInstance().defaultAssetsProviderName()
+    name = project?.name or _.titleCase Chess.Project.TwoDimensional.getTranslationInstance().defaultAssetsProviderName()
     "Chess Academy/Chess Sets/#{name}"

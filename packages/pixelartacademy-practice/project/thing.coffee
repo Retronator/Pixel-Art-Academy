@@ -11,40 +11,14 @@ class PAA.Practice.Project.Thing extends PAA.Practice.Thing
   
   @editable: -> throw new AE.NotImplementedException "Project thing must specify when the projects can be added/removed in the portfolio."
 
-  @nameAssetsProviderInstructions: -> "Name your project"
-
-  @assetsProviderNamePlaceholder: -> "Enter project name"
-
-  @defaultAssetsProviderName: -> "Untitled project"
-
-  @newAssetsProviderPlaceholder: -> "Create new project"
-
-  @editAssetsProviderInstructions: -> "Edit project"
-
-  @duplicateAssetsProviderInstructions: -> "Enter the name for the duplicate"
-
-  @deleteAssetsProviderConfirmation: -> "Are you sure you want to delete this project? This cannot be undone."
-
-  @initialize: ->
-    super arguments...
-
-    # On the server, create the translated project management texts.
-    if Meteor.isServer
-      Document.startup =>
-        return if Meteor.settings.startEmpty
-
-        translationNamespace = @id()
-        properties = [
-          'nameAssetsProviderInstructions'
-          'assetsProviderNamePlaceholder'
-          'defaultAssetsProviderName'
-          'newAssetsProviderPlaceholder'
-          'editAssetsProviderInstructions'
-          'duplicateAssetsProviderInstructions'
-          'deleteAssetsProviderConfirmation'
-        ]
-
-        AB.createTranslation translationNamespace, property, @[property]() for property in properties
+  @translations: ->
+    nameAssetsProviderInstructions: "Name your project"
+    assetsProviderNamePlaceholder: "Enter project name"
+    defaultAssetsProviderName: "Untitled project"
+    newAssetsProviderPlaceholder: "Create new project"
+    editAssetsProviderInstructions: "Edit project"
+    duplicateAssetsProviderInstructions: "Enter the name for the duplicate"
+    deleteAssetsProviderConfirmation: "Are you sure you want to delete this project? This cannot be undone."
   
   @start: ->
     # Make sure the player doesn't have an already active project.
@@ -101,20 +75,21 @@ class PAA.Practice.Project.Thing extends PAA.Practice.Thing
     situation = new LOI.Adventure.Situation location: PAA.Practice.Project.Workbench
     
     _.find situation.things(), (project) => project instanceof @
+    
+  @getTranslationInstance: ->
+    @_translationInstance ?= Tracker.nonreactive => new @
+    @_translationInstance
   
   constructor: ->
     super arguments...
 
-    # Subscribe to this project's management text translations.
-    translationNamespace = @id()
-    @_translationSubscription = AB.subscribeNamespace translationNamespace
+    @_translationNamespace = @id()
 
     @_assetsProviders = {}
     
   destroy: ->
     super arguments...
 
-    @_translationSubscription.stop()
     assetsProvider.destroy() for assetsProviderId, assetsProvider of @_assetsProviders
 
   assetsProviders: ->
@@ -201,25 +176,25 @@ class PAA.Practice.Project.Thing extends PAA.Practice.Thing
     delete @_assetsProviders[projectId]
     Tracker.afterFlush => assetsProvider.destroy?()
     
-  nameAssetsProviderInstructions: -> AB.translate(@_translationSubscription, 'nameAssetsProviderInstructions').text
-  nameAssetsProviderInstructionsTranslation: -> AB.translation @_translationSubscription, 'nameAssetsProviderInstructions'
+  nameAssetsProviderInstructions: -> AB.translate(@_translationNamespace, 'nameAssetsProviderInstructions').text
+  nameAssetsProviderInstructionsTranslation: -> AB.existingTranslation @_translationNamespace, 'nameAssetsProviderInstructions'
 
-  assetsProviderNamePlaceholder: -> AB.translate(@_translationSubscription, 'assetsProviderNamePlaceholder').text
-  assetsProviderNamePlaceholderTranslation: -> AB.translation @_translationSubscription, 'assetsProviderNamePlaceholder'
+  assetsProviderNamePlaceholder: -> AB.translate(@_translationNamespace, 'assetsProviderNamePlaceholder').text
+  assetsProviderNamePlaceholderTranslation: -> AB.existingTranslation @_translationNamespace, 'assetsProviderNamePlaceholder'
 
-  defaultAssetsProviderName: -> AB.translate(@_translationSubscription, 'defaultAssetsProviderName').text
-  defaultAssetsProviderNameTranslation: -> AB.translation @_translationSubscription, 'defaultAssetsProviderName'
+  defaultAssetsProviderName: -> AB.translate(@_translationNamespace, 'defaultAssetsProviderName').text
+  defaultAssetsProviderNameTranslation: -> AB.existingTranslation @_translationNamespace, 'defaultAssetsProviderName'
 
-  newAssetsProviderPlaceholder: -> AB.translate(@_translationSubscription, 'newAssetsProviderPlaceholder').text
-  newAssetsProviderPlaceholderTranslation: -> AB.translation @_translationSubscription, 'newAssetsProviderPlaceholder'
+  newAssetsProviderPlaceholder: -> AB.translate(@_translationNamespace, 'newAssetsProviderPlaceholder').text
+  newAssetsProviderPlaceholderTranslation: -> AB.existingTranslation @_translationNamespace, 'newAssetsProviderPlaceholder'
 
-  editAssetsProviderInstructions: -> AB.translate(@_translationSubscription, 'editAssetsProviderInstructions').text
-  editAssetsProviderInstructionsTranslation: -> AB.translation @_translationSubscription, 'editAssetsProviderInstructions'
+  editAssetsProviderInstructions: -> AB.translate(@_translationNamespace, 'editAssetsProviderInstructions').text
+  editAssetsProviderInstructionsTranslation: -> AB.existingTranslation @_translationNamespace, 'editAssetsProviderInstructions'
 
-  duplicateAssetsProviderInstructions: -> AB.translate(@_translationSubscription, 'duplicateAssetsProviderInstructions').text
-  duplicateAssetsProviderInstructionsTranslation: -> AB.translation @_translationSubscription, 'duplicateAssetsProviderInstructions'
+  duplicateAssetsProviderInstructions: -> AB.translate(@_translationNamespace, 'duplicateAssetsProviderInstructions').text
+  duplicateAssetsProviderInstructionsTranslation: -> AB.existingTranslation @_translationNamespace, 'duplicateAssetsProviderInstructions'
 
-  deleteAssetsProviderConfirmation: -> AB.translate(@_translationSubscription, 'deleteAssetsProviderConfirmation').text
-  deleteAssetsProviderConfirmationTranslation: -> AB.translation @_translationSubscription, 'deleteAssetsProviderConfirmation'
+  deleteAssetsProviderConfirmation: -> AB.translate(@_translationNamespace, 'deleteAssetsProviderConfirmation').text
+  deleteAssetsProviderConfirmationTranslation: -> AB.existingTranslation @_translationNamespace, 'deleteAssetsProviderConfirmation'
   
   assetsProviderLabelCategory: -> @fullName()

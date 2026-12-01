@@ -38,7 +38,7 @@ withChessSets = (callback) ->
 
   # File names use the translated workbench label; avoid constructing a live scene.
   Chess.Project.getWorkbenchInstance = ->
-    defaultAssetsProviderName: -> Chess.Project.defaultAssetsProviderName()
+    defaultAssetsProviderName: -> Chess.Project.translations().defaultAssetsProviderName
   Chess.Project.TwoDimensional.state 'activeProjectId', 'first'
 
   PAA.Practice.Project.documents =

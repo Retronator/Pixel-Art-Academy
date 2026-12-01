@@ -17,14 +17,11 @@ class Chess.Project extends PAA.Practice.Project.Thing
 
   @editable: -> PAA.LearnMode.PixelArtFundamentals.Fundamentals.Goals.Chess.completed()
   
-  @nameAssetsProviderInstructions: -> "Name your chess set"
-  
-  @assetsProviderNamePlaceholder: -> "Enter chess set name"
-  
-  @defaultAssetsProviderName: -> "My chess set"
-  
-  @newAssetsProviderPlaceholder: -> "Create new chess set"
-  
-  @editAssetsProviderInstructions: -> "Edit chess set"
-  
-  @deleteAssetsProviderConfirmation: -> "Are you sure you want to delete this chess set? This cannot be undone."
+  @translations: ->
+    _.extend super(arguments...),
+      nameAssetsProviderInstructions: "Name your chess set"
+      assetsProviderNamePlaceholder: "Enter chess set name"
+      defaultAssetsProviderName: "My chess set"
+      newAssetsProviderPlaceholder: "Create new chess set"
+      editAssetsProviderInstructions: "Edit chess set"
+      deleteAssetsProviderConfirmation: "Are you sure you want to delete this chess set? This cannot be undone."

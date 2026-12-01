@@ -76,6 +76,7 @@ class PAA.PixelPad.Apps.Drawing.Portfolio.GroupsProvider
             thing: thing
             index: groupIndex
             name: => thing.fullName()
+            completed: => thing.content()?.completed()
             assets: @_assetsProviderDataByThingId[thingId].assets
             assetsProviders: @_assetsProvidersDataByThingId[thingId]
             activeAssetsProvider: @_activeAssetsProviderDataByThingId[thingId]
@@ -90,12 +91,15 @@ class PAA.PixelPad.Apps.Drawing.Portfolio.GroupsProvider
         @_groupsProvidersByGroupFolderId[folderId] ?= Tracker.nonreactive => new @constructor @_groupFolderThingsByFolderId[folderId], level + 1
 
         do (groupFolder) =>
+          groupsProvider = @_groupsProvidersByGroupFolderId[folderId]
+          
           groups.push
             level: level
             index: groupIndex
             name: => groupFolder.displayName()
-            groupsProvider: @_groupsProvidersByGroupFolderId[folderId]
-            groups: @_groupsProvidersByGroupFolderId[folderId].groups
+            completed: => _.every groupsProvider.groups(), (group) => group.completed()
+            groupsProvider: groupsProvider
+            groups: groupsProvider.groups
       
         groupIndex++
       

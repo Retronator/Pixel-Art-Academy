@@ -35,12 +35,13 @@ class DesignDocument.Entities extends AM.Component
       PAA.Pico8.Cartridges.Invasion.Shield
     ]
     
-    @projectThing = new ComputedField => PAA.Pico8.Cartridges.Invasion.Project.getWorkbenchInstance()
+    # Note: We can't reuse the workbench instance here because it doesn't get
+    # created until some entities have been added, so we make our own instance instead.
+    @projectThing = Tracker.nonreactive => new PAA.Pico8.Cartridges.Invasion.Project
     
     @assetsProvider = new ComputedField =>
-      return unless projectThing = @projectThing()
       return unless projectId = @designDocument.projectId()
-      projectThing.getAssetsProvider projectId
+      @projectThing.getAssetsProvider projectId
     
     @_assets = {}
     
@@ -55,6 +56,7 @@ class DesignDocument.Entities extends AM.Component
   onDestroyed: ->
     super arguments...
     
+    @projectThing.destroy()
     asset.destroy() for assetId, asset of @_assets
   
   canAddEntity: ->

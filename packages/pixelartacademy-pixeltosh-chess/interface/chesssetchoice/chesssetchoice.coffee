@@ -26,7 +26,7 @@ class Chess.Interface.ChessSetChoice extends PAA.Pixeltosh.Program.View
   
   projectName: ->
     project = @currentData()
-    project.name or _.titleCase Chess.Project.getWorkbenchInstance().defaultAssetsProviderName()
+    project.name or _.titleCase Chess.Project.TwoDimensional.getTranslationInstance().defaultAssetsProviderName()
 
   projectSelectedClass: ->
     project = @currentData()

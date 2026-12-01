@@ -129,7 +129,7 @@ class PAA.Pixeltosh.Programs.Chess extends PAA.Pixeltosh.Program
     @_assetIsDrawnInProject project, assetId
     
   @_assetIsDrawnInProject: (project, assetId) ->
-    return unless asset = _.find project.assets, (asset) => asset.id is assetId
+    return false unless asset = _.find project.assets, (asset) => asset.id is assetId
     return unless bitmap = LOI.Assets.Bitmap.documents.findOne asset.bitmapId
     bitmap.historyPosition or 0
   

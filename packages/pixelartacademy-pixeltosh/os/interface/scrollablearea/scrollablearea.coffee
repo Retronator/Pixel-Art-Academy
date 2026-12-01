@@ -213,14 +213,14 @@ class PAA.Pixeltosh.OS.Interface.ScrollableArea extends AM.Component
     _.clamp @scrollLeft(), 0, @maxScroll().left
     
   _setScrollTop: (scrollTop) ->
-    @scrollTop scrollTop
+    @scrollTop Math.floor scrollTop
     @scrollableAreaChangedListener?.onScrollableAreaChanged {scrollTop}
     
     # Perform a lazy set so that the interface doesn't rerender.
     @programViewData()?.lazySet 'scrollTop', @scrollTop()
     
   _setScrollLeft: (scrollLeft) ->
-    @scrollLeft scrollLeft
+    @scrollLeft Math.floor scrollLeft
     @scrollableAreaChangedListener?.onScrollableAreaChanged {scrollLeft}
     
     # Perform a lazy set so that the interface doesn't rerender.

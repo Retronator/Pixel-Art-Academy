@@ -9,6 +9,8 @@ class PAA.Pixeltosh.Program.View extends LOI.View
   # activateBringsWindowToTop: boolean whether activating this view brings its window to top, true by default
   # activateProgramOnly: boolean whether interacting with this view only activates the program, not the window, false by default
   # contentArea: the component that is rendered in this view
+  # scrollLeft: how far the content is scrolled horizontally
+  # scrollTop: how far the content is scrolled vertically
   @id: -> 'PixelArtAcademy.Pixeltosh.Program.View'
   @register @id()
   
