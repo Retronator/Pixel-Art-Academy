@@ -18,6 +18,8 @@ class Chess.Lessons.KingJoinsFight extends Chess.Lesson
     a5: 'p'
     c3: 'p'
 
+  @additionalRequiredPieces: -> Chess.Piece.PromotionTypes
+  
   @initialize()
   
   aiMove: -> @lessonManager.gameState().aiMove 1

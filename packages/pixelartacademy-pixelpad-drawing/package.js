@@ -31,10 +31,14 @@ Package.onUse(function(api) {
 
   api.addComponent('portfolio..');
   api.addFile('portfolio/portfolio-initialize');
+  api.addFile('portfolio/assetdata');
+  api.addFile('portfolio/assetsproviderdata');
+  api.addFile('portfolio/groupsprovider');
   api.addFile('portfolio/asset');
-  api.addFile('portfolio/folder');
+  api.addFile('portfolio/groupfolder');
   api.addFile('portfolio/archive');
   api.addServerFile('portfolio/subscriptions');
+  api.addComponent('portfolio/editassetsprovider..');
 
   api.addFile('portfolio/forms..');
   api.addFile('portfolio/forms/asset');
@@ -42,12 +46,15 @@ Package.onUse(function(api) {
   api.addStyleImport('portfolio/forms/form');
   api.addComponent('portfolio/forms/extras..');
 
-  api.addFile('portfolio/artworkasset..');
-  api.addComponent('portfolio/artworkasset/portfoliocomponent..');
-  api.addComponent('portfolio/artworkasset/clipboardcomponent..');
-  api.addComponent('portfolio/artworkasset/changeartwork..');
-  api.addComponent('portfolio/artworkasset/exportartwork..');
-  api.addComponent('portfolio/artworkasset/artworkcaption..');
+  api.addFile('portfolio/artworks..');
+  api.addFile('portfolio/artworks/section');
+  api.addFile('portfolio/artworks/workinprogress');
+  api.addFile('portfolio/artworks/asset..');
+  api.addComponent('portfolio/artworks/asset/portfoliocomponent..');
+  api.addComponent('portfolio/artworks/asset/clipboardcomponent..');
+  api.addComponent('portfolio/artworks/asset/changeartwork..');
+  api.addComponent('portfolio/artworks/asset/exportartwork..');
+  api.addComponent('portfolio/artworks/asset/artworkcaption..');
 
   api.addFile('portfolio/newartwork..');
   api.addComponent('portfolio/newartwork/portfoliocomponent..');
@@ -108,6 +115,9 @@ Package.onUse(function(api) {
   api.addStyledFile('editor/desktop/references/displaycomponent/reference/sceneobject/cartridge..');
 
   api.addComponent('editor/desktop/references/displaycomponent/reference/model..');
+  api.addFile('editor/desktop/references/displaycomponent/reference/model/helpers');
+  api.addClientFile('editor/desktop/references/displaycomponent/reference/model/previewrenderer');
+  api.addAssets('editor/desktop/references/displaycomponent/reference/model/previewrenderer-worker-bundle.js', 'client');
   api.addFile('editor/desktop/references/displaycomponent/reference/model/cameramanager');
   api.addFile('editor/desktop/references/displaycomponent/reference/model/scenemanager');
   api.addFile('editor/desktop/references/displaycomponent/reference/model/renderermanager');

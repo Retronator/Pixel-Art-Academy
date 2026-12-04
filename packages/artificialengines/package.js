@@ -16,6 +16,7 @@ Npm.depends({
   'showdown': '1.9.1',
   'lodash': '4.17.21',
   'poly-decomp': '0.3.0',
+  'polygon-clipping': '0.15.7',
   'path-data-polyfill': '1.0.10',
   'onnxruntime-web': '1.16.3'
 });
@@ -116,6 +117,7 @@ Package.onUse(function(api) {
   api.addFile('everywhere/lodash/nestedproperty');
   api.addFile('everywhere/lodash/urls');
   api.addFile('everywhere/lodash/math');
+  api.addFile('everywhere/lodash/arrays');
   api.addFile('everywhere/lodash/objects');
   api.addFile('everywhere/lodash/strings');
   api.addFile('everywhere/lodash/filterfunction');
@@ -359,11 +361,13 @@ Package.onUse(function(api) {
   api.addFile('pyramid/polygon');
   api.addFile('pyramid/polygonboundary');
   api.addFile('pyramid/polygonwithholes');
+  api.addFile('pyramid/polygonwithholes-booleanoperations');
 
   api.addFile('pyramid/polygonalchain');
 
   api.addFile('pyramid/beziercurve');
   api.addFile('pyramid/bspline');
+  api.addFile('pyramid/bspline-joinsplines');
 
   api.addFile('pyramid/triangulatedsurface..');
   api.addFile('pyramid/triangulatedsurface/triangulatedsurface-getsilhouette');
@@ -477,6 +481,8 @@ Package.onUse(function(api) {
   api.addFile('spectrum/renderobject..');
   api.addFile('spectrum/animatedmesh..');
   api.addFile('spectrum/imagedatahelpers..');
+  api.addFile('spectrum/imagedatahelpers/imagedatahelpers-expandpixels');
+  api.addFile('spectrum/imagedatahelpers/imagedatahelpers-splitcomponents');
   api.addFile('spectrum/shadowmapdebugmaterial..');
   api.addFile('spectrum/screenquad..');
 
@@ -577,5 +583,11 @@ Package.onTest(function(api) {
     'retronator:artificialengines'
   ]);
 
+  api.addFile('everywhere/lodash/arrays-tests');
   api.addFile('everywhere/lodash/objects-tests');
+  api.addClientFile('spectrum/imagedatahelpers-tests');
+  api.addClientFile('echo/audio-tests');
+  api.addFile('pyramid/polygon-tests');
+  api.addFile('pyramid/polygonwithholes-tests');
+  api.addFile('pyramid/polygonwithholes-booleanoperations-tests');
 });

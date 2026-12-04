@@ -10,18 +10,16 @@ Package.describe({
   documentation: 'README.md'
 });
 
-Npm.depends({
-  'bresenham-zingl': '0.2.0'
-});
-
 Package.onUse(function(api) {
   api.use('retronator:landsofillusions');
+  api.use('retronator:landsofillusions-ui');
   api.use('retronator:pixelartacademy-pixelpad');
   api.use('retronator:illustrapedia');
 
   api.export('PixelArtAcademy');
 
   api.addComponent('studyplan');
+  api.addComponent('progression..');
 
   api.addFile('connectionpoint');
   api.addFile('goalhierarchy');
@@ -30,9 +28,6 @@ Package.onUse(function(api) {
   api.addFile('taskpoint');
   api.addFile('tilemap');
   api.addFile('tile');
-
-  api.addFile('interfacemarking');
-  api.addFile('instructions');
 
   api.addComponent('addgoal..');
   api.addComponent('goalsearch..');

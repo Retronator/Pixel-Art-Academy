@@ -1,6 +1,7 @@
 AB = Artificial.Base
 AM = Artificial.Mirage
 AEc = Artificial.Echo
+FM = FataMorgana
 LOI = LandsOfIllusions
 PAA = PixelArtAcademy
 
@@ -97,7 +98,7 @@ class PAA.Pixeltosh.OS extends LOI.Component
   loadProgram: (program, file) ->
     Tracker.nonreactive =>
       loadedPrograms = @loadedPrograms()
-      loadedPrograms.push program
+      loadedPrograms.push program unless program in loadedPrograms
       @loadedPrograms loadedPrograms
 
       program.load file
@@ -128,6 +129,20 @@ class PAA.Pixeltosh.OS extends LOI.Component
     dialog = @constructor.Interface.ErrorDialog.createInterfaceData options
     @interface.displayDialog dialog
   
+  showInputDialog: (options) ->
+    new Promise (resolve) =>
+      dialog = @constructor.Interface.InputDialog.createInterfaceData _.extend {}, options,
+        onClose: resolve
+
+      @interface.displayDialog dialog
+
+  showMessageDialog: (options) ->
+    new Promise (resolve) =>
+      dialog = @constructor.Interface.MessageDialog.createInterfaceData _.extend {}, options,
+        onClose: resolve
+
+      @interface.displayDialog dialog
+
   addWindow: (windowData) ->
     windowId = @interface.addWindow _.extend {}, windowData,
       order: @_getMaxWindowOrder() + 1
@@ -194,10 +209,20 @@ class PAA.Pixeltosh.OS extends LOI.Component
     _.last(sortedWindows)?.order or 0
 
   onBackButton: ->
-    # Relay to the error dialog.
+    # Relay to the dialogs.
     if errorDialog = @interface.getView PAA.Pixeltosh.OS.Interface.ErrorDialog
       return result if result = errorDialog.onBackButton?()
     
+    if inputDialog = @interface.getView PAA.Pixeltosh.OS.Interface.InputDialog
+      return result if result = inputDialog.onBackButton()
+
+    if messageDialog = @interface.getView PAA.Pixeltosh.OS.Interface.MessageDialog
+      return result if result = messageDialog.onBackButton()
+
+    # Close any open menus.
+    if menuDropdown = @interface.getView FM.Menu.Dropdown
+      @interface.closeDialog menuDropdown.data()
+
     # Relay to the active program.
     return unless activeProgram = @activeProgram()
     return result if result = activeProgram.onBackButton?()

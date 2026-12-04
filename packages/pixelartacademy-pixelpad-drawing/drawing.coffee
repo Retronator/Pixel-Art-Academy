@@ -1,3 +1,4 @@
+AB = Artificial.Base
 AC = Artificial.Control
 AE = Artificial.Everywhere
 AM = Artificial.Mirage
@@ -31,17 +32,17 @@ class PAA.PixelPad.Apps.Drawing extends PAA.PixelPad.App
     return unless @state('editorId')
 
     # Player must have completed the reference copy challenge with a built-in editor.
-    PAA.Practice.Project.Asset.Bitmap.state 'canEdit'
+    PAA.Practice.Asset.Bitmap.state 'canEdit'
 
   @canUpload: ->
     # External software needs to be selected.
     return unless @state('externalSoftware')
   
     # Player must have completed the reference copy challenge by uploading the result.
-    PAA.Practice.Project.Asset.Bitmap.state 'canUpload'
+    PAA.Practice.Asset.Bitmap.state 'canUpload'
     
   @canCreateArtworks: ->
-    PAA.Practice.Project.Asset.Bitmap.state('unlockedPixelArtEvaluationCriteria')?.length
+    PAA.Practice.Asset.Bitmap.state('unlockedPixelArtEvaluationCriteria')?.length
 
   constructor: ->
     super arguments...
@@ -98,6 +99,49 @@ class PAA.PixelPad.Apps.Drawing extends PAA.PixelPad.App
     
     @editor().destroy()
 
+  canGoLeft: ->
+    return unless @_onClipboard()
+    @portfolio()?.getNeighboringAsset -1
+
+  canGoRight: ->
+    return unless @_onClipboard()
+    @portfolio()?.getNeighboringAsset 1
+
+  _onClipboard: ->
+    # Asset has to be active to be on the clipboard.
+    return unless portfolio = @portfolio()
+    return unless portfolio.isCreated()
+    return unless portfolio.activeAsset()
+    
+    # The clipboard must not be moved away into the corner.
+    return unless clipboard = @clipboard()
+    not clipboard.inCorner()
+  
+  navigationButtonOverlap: -> 10
+  
+  goLeft: ->
+    @_goToActiveGroupAssetAtOffsetFromActiveAsset -1
+
+  goRight: ->
+    @_goToActiveGroupAssetAtOffsetFromActiveAsset 1
+
+  _goToActiveGroupAssetAtOffsetFromActiveAsset: (assetIndexOffset) ->
+    return unless assetData = @portfolio()?.getNeighboringAsset assetIndexOffset
+    
+    # Disable transition animations to make asset jumps instant.
+    $drawingArea = @$('.drawing-area')
+    $drawingArea.addClass 'no-animation'
+
+    # Change the URL so the portfolio activates the selected asset through its routing autorun.
+    AB.Router.changeParameter 'parameter3', assetData.asset.urlParameter()
+    
+    Meteor.setTimeout =>
+      $drawingArea.removeClass 'no-animation'
+    ,
+      100
+  
+    @clipboard().audio.secondPageOpen()
+    
   onBackButton: ->
     # Relay to palette selection.
     result = @paletteSelection()?.onBackButton()
@@ -116,6 +160,10 @@ class PAA.PixelPad.Apps.Drawing extends PAA.PixelPad.App
     return result if result?
     
     portfolio = @portfolio()
+
+    # Relay to the assets provider editor.
+    result = portfolio.editAssetsProvider.onBackButton()
+    return result if result?
 
     # We only need to handle closing groups when not on an asset.
     return if portfolio.activeAsset()

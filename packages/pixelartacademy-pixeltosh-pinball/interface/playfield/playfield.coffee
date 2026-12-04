@@ -38,6 +38,11 @@ class Pinball.Interface.Playfield extends LOI.View
     
     @$('.pixelartacademy-pixeltosh-programs-pinball-interface-playfield').append @pinball.rendererManager().renderer.domElement
 
+  onDestroyed: ->
+    super arguments...
+
+    $(document).off '.pixelartacademy-pixeltosh-programs-pinball-interface-playfield'
+
   showOverlay: -> not @pinball.gameManager()?.inPlay()
 
   selectionVisibleClass: ->
@@ -143,7 +148,7 @@ class Pinball.Interface.Playfield extends LOI.View
     @pinball.mouse()?.onMouseLeave event
 
   onPointerWheel: (event) ->
-    @pinball.cameraManager().changeDistanceByFactor 1.005 ** event.originalEvent.deltaY
+    @pinball.cameraManager()?.changeDistanceByFactor 1.005 ** event.originalEvent.deltaY
   
   onPointerDownDragArea: (event) ->
     @pinball.editorManager().startDrag @selectedPart()

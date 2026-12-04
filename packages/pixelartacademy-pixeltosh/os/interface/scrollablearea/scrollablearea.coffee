@@ -36,9 +36,11 @@ class PAA.Pixeltosh.OS.Interface.ScrollableArea extends AM.Component
 
     # Load initial values from program view.
     @autorun (computation) =>
-      return unless programViewData = @programViewData()
-      @scrollTop programViewData.value().scrollTop or 0
-      @scrollLeft programViewData.value().scrollLeft or 0
+      # Note: Make sure the program view supplies view data.
+      # Content components can have a data wrapper without any stored data.
+      return unless programViewDataValue = @programViewData()?.value()
+      @scrollTop programViewDataValue.scrollTop or 0
+      @scrollLeft programViewDataValue.scrollLeft or 0
       
     # Track size for calculating scrollbar dimensions.
     @contentAreaSize = new ReactiveField width: 0, height: 0
@@ -49,7 +51,7 @@ class PAA.Pixeltosh.OS.Interface.ScrollableArea extends AM.Component
       contentSize = @contentSize()
 
       left: Math.max 0, contentSize.width - contentAreaSize.width
-      top: Math.max 0,contentSize.height - contentAreaSize.height
+      top: Math.max 0, contentSize.height - contentAreaSize.height
     
     # Create the field for indicating changes.
     @scrollbarMoveDelta = new ReactiveField null
@@ -94,15 +96,17 @@ class PAA.Pixeltosh.OS.Interface.ScrollableArea extends AM.Component
     @_endEvents()
     
   _endEvents: ->
-    $(document).off '.pixelartacademy-pixeltosh-os-interface-window'
+    $(document).off '.pixelartacademy-pixeltosh-os-interface-scrollablearea'
   
   programViewActive: ->
     programView = @ancestorComponentOfType PAA.Pixeltosh.Program.View
-    programView.active()
+
+    # Dialogs can contain scrollable areas without belonging to a program window.
+    if programView then programView.active() else true
     
   # Scrolling
   
-  scrollInDirection: (vertical, sign, factor=1) ->
+  scrollInDirection: (vertical, sign, factor = 1) ->
     if vertical
       @_setScrollTop @_clampedScrollTop() + Math.sign(sign) * scrollDelta * factor
       
@@ -209,14 +213,14 @@ class PAA.Pixeltosh.OS.Interface.ScrollableArea extends AM.Component
     _.clamp @scrollLeft(), 0, @maxScroll().left
     
   _setScrollTop: (scrollTop) ->
-    @scrollTop scrollTop
+    @scrollTop Math.floor scrollTop
     @scrollableAreaChangedListener?.onScrollableAreaChanged {scrollTop}
     
     # Perform a lazy set so that the interface doesn't rerender.
     @programViewData()?.lazySet 'scrollTop', @scrollTop()
     
   _setScrollLeft: (scrollLeft) ->
-    @scrollLeft scrollLeft
+    @scrollLeft Math.floor scrollLeft
     @scrollableAreaChangedListener?.onScrollableAreaChanged {scrollLeft}
     
     # Perform a lazy set so that the interface doesn't rerender.
@@ -353,8 +357,8 @@ class PAA.Pixeltosh.OS.Interface.ScrollableArea extends AM.Component
     ,
       scrollDelay * 1000
     
-    $document.on 'pointerup.pixelartacademy-pixeltosh-os-interface-window', (event) =>
-      $document.off '.pixelartacademy-pixeltosh-os-interface-window'
+    $document.on 'pointerup.pixelartacademy-pixeltosh-os-interface-scrollablearea', (event) =>
+      @_endEvents()
       
       Meteor.clearInterval @_scrollInterval
 
@@ -368,7 +372,7 @@ class PAA.Pixeltosh.OS.Interface.ScrollableArea extends AM.Component
     # Wire dragging handlers.
     $document = $(document)
     
-    $document.on 'pointermove.pixelartacademy-pixeltosh-os-interface-window',  (event) =>
+    $document.on 'pointermove.pixelartacademy-pixeltosh-os-interface-scrollablearea',  (event) =>
       return unless coordinates = cursor.coordinates()
       
       scrollAreaDelta = coordinates.y - dragStartCoordinates.y
@@ -377,7 +381,7 @@ class PAA.Pixeltosh.OS.Interface.ScrollableArea extends AM.Component
       @scrollbarMoveDelta
         top: Math.round scrollAreaDelta / scrollAreaSpan * contentSpan
 
-    $document.on 'pointerup.pixelartacademy-pixeltosh-os-interface-window', (event) =>
+    $document.on 'pointerup.pixelartacademy-pixeltosh-os-interface-scrollablearea', (event) =>
       # End drag mode.
       @_endEvents()
 
@@ -394,7 +398,7 @@ class PAA.Pixeltosh.OS.Interface.ScrollableArea extends AM.Component
     # Wire dragging handlers.
     $document = $(document)
     
-    $document.on 'pointermove.pixelartacademy-pixeltosh-os-interface-window', (event) =>
+    $document.on 'pointermove.pixelartacademy-pixeltosh-os-interface-scrollablearea', (event) =>
       return unless coordinates = cursor.coordinates()
       
       scrollAreaDelta = coordinates.x - dragStartCoordinates.x
@@ -403,7 +407,7 @@ class PAA.Pixeltosh.OS.Interface.ScrollableArea extends AM.Component
       @scrollbarMoveDelta
         left: Math.round scrollAreaDelta / scrollAreaSpan * contentSpan
     
-    $document.on 'pointerup.pixelartacademy-pixeltosh-os-interface-window', (event) =>
+    $document.on 'pointerup.pixelartacademy-pixeltosh-os-interface-scrollablearea', (event) =>
       # End drag mode.
       @_endEvents()
       

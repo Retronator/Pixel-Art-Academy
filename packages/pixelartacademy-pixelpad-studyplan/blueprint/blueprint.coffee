@@ -67,14 +67,6 @@ class StudyPlan.Blueprint extends AM.Component
       
       Tracker.nonreactive => new StudyPlan.GoalHierarchy @, goalsData
     
-    @previewConnection = new ReactiveField null
-
-    @previewGoalHierarchy = new AE.LiveComputedField =>
-      return unless goalHierarchy = @goalHierarchy()
-      return unless previewConnection = @previewConnection()
-      
-      Tracker.nonreactive => goalHierarchy.getPreviewGoalHierarchy previewConnection
-    
     @roadTileMapComponent = new @constructor.TileMap noBlueprint: true
     
     # Create goal components and connections.
@@ -93,9 +85,6 @@ class StudyPlan.Blueprint extends AM.Component
       return unless newGoalIds = @goalIds()
       previousGoalComponents = _.values @_goalComponentsById
       
-      if previewConnection = @previewConnection()
-        newGoalIds = _.union newGoalIds, [previewConnection.startGoalId, previewConnection.endGoalId]
-
       for goalId in newGoalIds
         goalComponent = @_goalComponentsById[goalId]
 
@@ -123,8 +112,10 @@ class StudyPlan.Blueprint extends AM.Component
     @_animateTimeouts = []
     @_revealedPathways = []
     @initialRevealCompleted = new ReactiveField false
+    @revealAnimating = new ReactiveField false
     
     @readyToAnimate = new ComputedField =>
+      return if @studyPlan.handlingProgression() or @studyPlan.showProgression()
       return unless @roadTileMapComponent.isRendered()
       
       goalComponentsById = @goalComponentsById()
@@ -138,11 +129,12 @@ class StudyPlan.Blueprint extends AM.Component
     
     @autorun (computation) =>
       return unless @readyToAnimate()
-      return unless goalHierarchy = @displayedGoalHierarchy()
+      return unless goalHierarchy = @goalHierarchy()
       goalHierarchy.roadTileMap()
       return if @_animationRestarting
       
       # Restart all animations. Wait for the current ones to cancel.
+      @revealAnimating true
       @_animationRestarting = true
       Meteor.clearTimeout timeout for timeout in @_animateTimeouts
       @_animateTimeouts = []
@@ -159,26 +151,38 @@ class StudyPlan.Blueprint extends AM.Component
           # Wait for the tilemap to be reset.
           Tracker.afterFlush =>
             # Reveal the starting point.
-            for rootGoalNode in goalHierarchy.rootGoalNodes
-              @revealPoint rootGoalNode.entryPoint
-          
-            # Animate unrevealed tasks and goals.
             @_animateTimeouts.push Meteor.setTimeout =>
-              @$blueprint().addClass 'animating'
-              camera = @camera()
-              
-              for point in @_pointsWaitingToBeRevealed
-                # Center camera slightly to the right of the point if we're not close enough.
-                mapPosition = @constructor.TileMap.mapPosition point.globalPosition
-                mapPosition.x += 50
-                origin = camera.origin()
-                camera.setOrigin mapPosition if Math.abs(mapPosition.x - origin.x) > 100 or Math.abs(mapPosition.y - origin.y) > 100
+              for rootGoalNode in goalHierarchy.rootGoalNodes
+                @revealPoint rootGoalNode.entryPoint
+            
+              # Animate unrevealed tasks and goals.
+              @_animateTimeouts.push Meteor.setTimeout =>
+                @$blueprint().addClass 'animating'
+                camera = @camera()
                 
-                await @revealPoint point, true
+                # Prepare for adding revealed tasks.
+                @_revealedState = StudyPlan.state('revealed') or {}
+                @_revealedState.taskIds ?= []
+                @_revealedState.goalIds ?= []
                 
-              @initialRevealCompleted true
+                for point in @_pointsWaitingToBeRevealed
+                  # Center camera slightly to the right of the point if we're not close enough.
+                  mapPosition = @constructor.TileMap.mapPosition point.globalPosition
+                  mapPosition.x += 50
+                  origin = camera.origin()
+                  camera.setOrigin mapPosition if Math.abs(mapPosition.x - origin.x) > 100 or Math.abs(mapPosition.y - origin.y) > 100
+                  
+                  await @revealPoint point, true
+                  
+                # Save the new revealed state.
+                StudyPlan.state 'revealed', @_revealedState
+                  
+                @initialRevealCompleted true
+                @revealAnimating false
+              ,
+                if @initialRevealCompleted() or not StudyPlan.isAnythingRevealed() then 30 else 1000
             ,
-              if @initialRevealCompleted() then 30 else 1000
+              if StudyPlan.isAnythingRevealed() then 0 else 1000
 
     # Calculate total bounding rectangle of the map.
     @autorun (computation) =>
@@ -219,15 +223,13 @@ class StudyPlan.Blueprint extends AM.Component
   onDestroyed: ->
     super arguments...
 
+    @camera().stopAnimating()
     @goalsData.stop()
     @goalIds.stop()
     @goalComponentsById.stop()
     
     @goalHierarchy()?.destroy()
     @goalHierarchy.stop()
-    
-    @previewGoalHierarchy()?.destroy()
-    @previewGoalHierarchy.stop()
   
   getGoalNameTileHeight: (goalId) ->
     return 1 unless @isRendered()
@@ -269,10 +271,7 @@ class StudyPlan.Blueprint extends AM.Component
           
           if animate
             # Mark that the task was revealed.
-            revealed = StudyPlan.state('revealed') or {}
-            revealed.taskIds ?= []
-            revealed.taskIds.push taskPoint.task.id()
-            StudyPlan.state 'revealed', revealed
+            @_revealedState.taskIds.push taskPoint.task.id()
           
           @_pendingAnimationsCount @_pendingAnimationsCount() - 1
           return if @_animationRestarting
@@ -297,24 +296,14 @@ class StudyPlan.Blueprint extends AM.Component
           
           if animate
             # Mark that the goal was revealed.
-            revealed = StudyPlan.state('revealed') or {}
-            revealed.goalIds ?= []
-            revealed.goalIds.push goalId
-            StudyPlan.state 'revealed', revealed
+            @_revealedState.goalIds.push goalId
           
           @_pendingAnimationsCount @_pendingAnimationsCount() - 1
           return if @_animationRestarting
   
           # See if we need to raise a flag.
-          if taskPoint.goalNode.markedComplete()
-            raiseFlag = true
-
-          # When revealing a goal that has all its tasks completed, automatically mark it as complete.
-          else if animate and taskPoint.goalNode.goal.allCompleted()
-            taskPoint.goalNode.markComplete true
-            raiseFlag = true
-            
-          goalComponent.tileMapComponent.setFlag taskPoint.localPosition.x, taskPoint.localPosition.y, true if raiseFlag
+          if taskPoint.goalNode.goal.completed()
+            goalComponent.tileMapComponent.setFlag taskPoint.localPosition.x, taskPoint.localPosition.y, true
         
         return unless taskPoint.goalNode.goal.completed()
         
@@ -365,8 +354,6 @@ class StudyPlan.Blueprint extends AM.Component
   renderRoadTileMapComponent: ->
     @roadTileMapComponent.renderComponent @currentComponent()
     
-  displayedGoalHierarchy: -> @previewGoalHierarchy() or @goalHierarchy()
-
   goalComponents: ->
     _.values @goalComponentsById()
   
@@ -377,7 +364,7 @@ class StudyPlan.Blueprint extends AM.Component
   goalNodeForGoalComponent: ->
     goalComponent = @currentData()
     
-    return unless goalHierarchy = @displayedGoalHierarchy()
+    return unless goalHierarchy = @goalHierarchy()
     
     goalHierarchy.goalNodesById[goalComponent.goalId]
 
@@ -388,6 +375,8 @@ class StudyPlan.Blueprint extends AM.Component
     transform: "translate3d(#{originInWindow.x}px, #{originInWindow.y}px, 0)"
 
   startDragBlueprint: ->
+    @camera().stopAnimating()
+
     # Dragging of blueprint needs to be handled in display coordinates since the canvas ones should technically stay
     # the same (the whole point is for the same canvas coordinate to stay under the mouse as we move it around).
     @dragStartDisplayCoordinate = @mouse().displayCoordinate()
@@ -412,7 +401,7 @@ class StudyPlan.Blueprint extends AM.Component
     'task-selected' if @studyPlan.selectedTaskId()
     
   focusGoal: (goalId) ->
-    goalHierarchy = @displayedGoalHierarchy()
+    goalHierarchy = @goalHierarchy()
     goalNode = goalHierarchy.goalNodesById[goalId]
     goalPosition = goalNode.globalPosition()
     centerX = goalPosition.x + (goalNode.tileMap.minX + goalNode.tileMap.maxX) / 2
@@ -429,8 +418,22 @@ class StudyPlan.Blueprint extends AM.Component
     goalComponent = goalComponentsById[task.goal.id()]
     mapPosition = goalComponent.getMapPositionForTask taskId
     
+    # Choose the focus center based on whether active goals or interests panels are open.
     camera = @camera()
-    camera.setOrigin mapPosition
+    activeGoalsOpened = @studyPlan.activeGoals().opened()
+    interestsOpened = @studyPlan.interests().opened()
+
+    # Offset the camera opposite the desired task placement, using viewport dimensions in map coordinates.
+    if activeGoalsOpened and interestsOpened
+      mapPosition.y += camera.viewportBounds.height() * 0.4
+
+    else if activeGoalsOpened
+      mapPosition.x -= camera.viewportBounds.width() * 0.25
+
+    else if interestsOpened
+      mapPosition.x += camera.viewportBounds.width() * 0.25
+
+    camera.animateToOrigin mapPosition
 
   events: ->
     super(arguments...).concat
@@ -440,7 +443,6 @@ class StudyPlan.Blueprint extends AM.Component
 
   onMouseDown: (event) ->
     $target = $(event.target)
-    return if $target.closest('.flag.tile').length
     return if $target.closest('.building.tile').length
     return if $target.closest('.gate.tile').length
     return if $target.closest('.goal-ui').length

@@ -40,11 +40,17 @@ class PAA.Tutorials.Drawing.PixelArtFundamentals.Jaggies.Lines.Corners extends P
     pixelArtScaling: true
     pixelArtEvaluation:
       editable: true
-      allowedCriteria: [PAE.Criteria.PixelPerfectLines]
+      allowedCriteria: ["PixelPerfectLines"]
       pixelPerfectLines:
-        doubles: {}
+        doubles:
+          score: null
+          count: 0
         corners:
           ignoreStraightLineCorners: false
+          score: null
+          count: 0
+        score: null
+      score: null
   
   @initialize()
   
@@ -52,7 +58,7 @@ class PAA.Tutorials.Drawing.PixelArtFundamentals.Jaggies.Lines.Corners extends P
     super arguments...
     
     stepArea = @stepAreas()[0]
-    steps = stepArea.steps()
+    steps = stepArea._steps
     
     # The first step should not show goal pixels.
     steps[0].options.drawHintsForGoalPixels = false
@@ -148,7 +154,7 @@ class PAA.Tutorials.Drawing.PixelArtFundamentals.Jaggies.Lines.Corners extends P
     
     @priority: -> 1
     
-    @displaySide: -> InstructionsSystem.DisplaySide.Top
+    @displaySide: -> InstructionsSystem.DisplaySides.Top
 
     @initialize()
     
@@ -177,7 +183,7 @@ class PAA.Tutorials.Drawing.PixelArtFundamentals.Jaggies.Lines.Corners extends P
       Do that now by removing the checkmark next to the Corners criterion.
     """
     
-    @displaySide: -> PAA.PixelPad.Systems.Instructions.DisplaySide.Top
+    @displaySide: -> PAA.PixelPad.Systems.Instructions.DisplaySides.Top
     
     @initialize()
     
@@ -234,4 +240,4 @@ class PAA.Tutorials.Drawing.PixelArtFundamentals.Jaggies.Lines.Corners extends P
       return unless drawingEditor = @getEditor()
       return unless pixelArtEvaluation = drawingEditor.interface.getView PAA.PixelPad.Apps.Drawing.Editor.Desktop.PixelArtEvaluation
       
-      if pixelArtEvaluation.active() then InstructionsSystem.DisplaySide.Top else InstructionsSystem.DisplaySide.Bottom
+      if pixelArtEvaluation.active() then InstructionsSystem.DisplaySides.Top else InstructionsSystem.DisplaySides.Bottom

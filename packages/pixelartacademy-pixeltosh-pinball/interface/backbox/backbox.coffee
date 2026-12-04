@@ -12,3 +12,5 @@ class Pinball.Interface.Backbox extends LOI.View
     @os = @interface.parent
     @pinball = @os.getProgram Pinball
     
+  machineName: ->
+    @pinball.projectDocument()?.name

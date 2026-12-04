@@ -15,6 +15,7 @@ These instructions apply to the entire repository unless a deeper `agents.md` ov
 - Match the existing architecture and naming patterns before introducing new abstractions.
 - Prefer CoffeeScript for app logic changes; avoid introducing plain JavaScript into CoffeeScript areas.
 - Prefer Stylus for styling changes; avoid adding CSS/SCSS unless an existing file already uses it.
+- Do not add ARIA attributes (`aria-*`) or ARIA `role` attributes to HTML or Spacebars templates.
 - Keep names verbose and explicit; this codebase favors readability over brevity.
 - Add comments for non-obvious code paths and multi-step logic, consistent with `codestyle.md`.
 - Use 2-space indentation and avoid trailing whitespace.
@@ -36,6 +37,7 @@ These instructions apply to the entire repository unless a deeper `agents.md` ov
 - Do not modify symlinked runtime or deployment entries at the repo root unless the task explicitly requires it:
   - `build`
   - `run`
+  - `test`
   - `package`
   - `sign`
   - `notarize`
@@ -49,3 +51,10 @@ These instructions apply to the entire repository unless a deeper `agents.md` ov
 - Prefer targeted validation first.
 - For CoffeeScript style-sensitive changes, use the repo’s existing lint/configuration when relevant.
 - For app/runtime changes, prefer the smallest check that exercises the edited area before suggesting broader app runs.
+- The main Meteor app is normally running during development. Never run `meteor test-packages` directly from the
+  repository because it can interfere with the live build and root npm dependencies.
+- Use `./test setup` to prepare the isolated test environment, `./test` for the full test suite, and
+  `./test package <package-folder-or-name>` for targeted package tests. When adding or changing tests, run the relevant
+  `./test` command and report its result.
+- Request network access before running `./test` commands so dependency setup or Meteor downloads do not stall in the
+  sandbox before failing.

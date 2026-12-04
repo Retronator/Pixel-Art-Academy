@@ -162,20 +162,23 @@ class LM.PixelArtFundamentals.Fundamentals.Content.Projects extends LM.Content
           content: @
           completed: -> @completedUnitsCount() is 2
           completedUnitsCount: ->
-            return unless projectId = pieceTypeClass.project.state 'activeProjectId'
-            return unless project = PAA.Practice.Project.documents.findOne projectId
+            projects = pieceTypeClass.project.getCurrentProfileProjects()
+            return unless projects.length
             
-            count = 0
-            
-            if whiteAsset = _.find project.assets, (asset) => asset.id is pieceTypeClass.whiteAsset.id()
-              if whiteBitmap = LOI.Assets.Bitmap.documents.findOne whiteAsset.bitmapId
-                count++ if whiteBitmap.historyPosition
-            
-            if blackAsset = _.find project.assets, (asset) => asset.id is pieceTypeClass.blackAsset.id()
-              if blackBitmap = LOI.Assets.Bitmap.documents.findOne blackAsset.bitmapId
-                count++ if blackBitmap.historyPosition
-
-            count
+            counts = for project in projects
+              count = 0
+              
+              if whiteAsset = _.find project.assets, (asset) => asset.id is pieceTypeClass.whiteAsset.id()
+                if whiteBitmap = LOI.Assets.Bitmap.documents.findOne whiteAsset.bitmapId
+                  count++ if whiteBitmap.historyPosition
+              
+              if blackAsset = _.find project.assets, (asset) => asset.id is pieceTypeClass.blackAsset.id()
+                if blackBitmap = LOI.Assets.Bitmap.documents.findOne blackAsset.bitmapId
+                  count++ if blackBitmap.historyPosition
+  
+              count
+              
+            _.max counts
 
           requiredUnitsCount: -> 2
           units: 'colors'

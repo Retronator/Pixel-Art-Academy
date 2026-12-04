@@ -18,7 +18,18 @@ class PAA.Tutorials.Drawing.ElementsOfArt.Shape.CleanConstructionLinesStep exten
 
     true
 
-  solve: ->
+  activate: ->
+    super arguments...
+    
+    # Automatically clean construction lines after the current stroke is done.
+    Tracker.autorun (computation) =>
+      bitmap = @tutorialBitmap.bitmap()
+      return if bitmap.partialAction
+      computation.stop()
+      
+      @solve()
+
+  _createStrokeAction: ->
     bitmap = @tutorialBitmap.bitmap()
     bitmapLayer = bitmap.layers[0]
     
@@ -36,7 +47,14 @@ class PAA.Tutorials.Drawing.ElementsOfArt.Shape.CleanConstructionLinesStep exten
           y: absoluteY
     
     # Replace the layer pixels in this bitmap.
-    strokeAction = new LOI.Assets.Bitmap.Actions.Stroke @tutorialBitmap.id(), bitmap, [0], pixels
+    return unless pixels.length
+    
+    new LOI.Assets.Bitmap.Actions.Stroke @tutorialBitmap.id(), bitmap, [0], pixels
+  
+  solve: ->
+    return unless strokeAction = @_createStrokeAction()
+
+    bitmap = @tutorialBitmap.bitmap()
     AM.Document.Versioning.executeAction bitmap, bitmap.lastEditTime, strokeAction, new Date
 
   drawOverlaidHints: (context, renderOptions) ->

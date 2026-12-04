@@ -122,12 +122,12 @@ class Artificial.Babel extends Artificial.Babel
           key: key
           translations: translations?[1]
 
-  @translate: (translationOrHandle, key) ->
-    if translationOrHandle instanceof @SubscriptionHandle
-      translation = @existingTranslation translationOrHandle, key
+  @translate: (translationOrHandleOrNamespace, key) ->
+    if translationOrHandleOrNamespace instanceof @SubscriptionHandle or _.isString translationOrHandleOrNamespace
+      translation = @existingTranslation translationOrHandleOrNamespace, key
 
     else
-      translation = translationOrHandle
+      translation = translationOrHandleOrNamespace
 
     return translation.translate @languagePreference() if translation
 

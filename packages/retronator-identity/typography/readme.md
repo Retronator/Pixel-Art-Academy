@@ -32,6 +32,10 @@ The project is using these fonts:
 
   Custom, 5px tall, mostly 3px wide miniature version of Daily
 
+- **Legible** by Matej Jan (www.retronator.com)
+
+  Custom, 3px tall, designed to be (relatively) legible even at this tiny size
+
 - **Illegible** by Matej Jan (www.retronator.com)
 
   Custom, 3px tall, designed to not be legible as to detract from reading tiny text
@@ -98,7 +102,7 @@ The project is using these fonts:
 
   Attribution 4.0 International License
 
-- **Schoenecker**, **Italic**, **Header 8**, and **Header 17** by Craig Kroeger (www.miniml.com)
+- **Schoenecker**, **Italic**, **Header 8**, **Header 17**, and **Kroeger 4** by Craig Kroeger (www.miniml.com)
 
   Permission granted by the authors for use in this specific repository.
   Any forks of this repository and other derivative works must obtain their own license to use this font.

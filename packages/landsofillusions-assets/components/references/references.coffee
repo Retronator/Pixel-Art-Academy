@@ -136,7 +136,7 @@ class LOI.Assets.Components.References extends LOI.Component
       return unless draggingReference = @draggingReference()
       draggingReference.endDrag()
 
-      @draggingReference null
+      Tracker.afterFlush => @draggingReference null
 
     $(document).on "pointermove.landsofillusions-assets-components-references", (event) =>
       scale = @display.scale() * @draggingScale()
@@ -169,14 +169,14 @@ class LOI.Assets.Components.References extends LOI.Component
       return unless resizingReference = @resizingReference()
       resizingReference.endResizing()
 
-      @resizingReference null
+      Tracker.afterFlush => @resizingReference null
 
     $(document).on "pointermove.landsofillusions-assets-components-references", (event) =>
       @_resizingVector.x = event.clientX - @_resizingReferenceCenter.x
       @_resizingVector.y = event.clientY - @_resizingReferenceCenter.y
       resizingDistance = @_resizingVector.length()
 
-      @resizingReference().resizingScale @_resizingStartReferenceScale * resizingDistance / @_resizingStartDistance
+      @resizingReference().resizingScale Math.max options.minScale, @_resizingStartReferenceScale * resizingDistance / @_resizingStartDistance
 
     # Set goal component last since it triggers reactivity.
     @resizingReference options.reference

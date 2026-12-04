@@ -107,7 +107,7 @@ class PAA.PixelPad.Apps.Drawing.Editor extends LOI.Adventure.Thing
         # The editor is opened.
         unless @interface.activeTool()
           # Reactivate the last tool, but switch to the arrow (default) if the last active tool is not allowed anymore.
-          tool = if @_lastActiveTool in @interface.tools() then @_lastActiveTool else @interface.getOperator LOI.Assets.Editor.Tools.Arrow
+          tool = if @_lastActiveTool in @interface.tools() then @_lastActiveTool else @interface.getOperator LOI.Assets.SpriteEditor.Tools.Arrow
           Tracker.nonreactive => @interface.activateTool tool
 
       else
@@ -121,14 +121,14 @@ class PAA.PixelPad.Apps.Drawing.Editor extends LOI.Adventure.Thing
     @autorun (computation) =>
       return unless @interface.isCreated()
 
-      zoomLevels = [100, 200, 300, 400, 600, 800, 1200, 1600]
+      zoomLevels = [100, 200, 300, 400, 500, 600, 800, 1200, 1600, 2400, 3200, 4800, 6400]
       displayScale = LOI.adventure.interface.display.scale()
 
       if displayScale % 3 is 0
-        zoomLevels = [100 / 3, 200 / 3, zoomLevels...]
+        zoomLevels = [25, 100 / 3, 200 / 3, zoomLevels...]
 
       else
-        zoomLevels = [50, zoomLevels...]
+        zoomLevels = [25, 50, zoomLevels...]
 
       # Extend zoom levels down to preview scale if necessary.
       if displayedAsset = @displayedAsset()
@@ -199,6 +199,8 @@ class PAA.PixelPad.Apps.Drawing.Editor extends LOI.Adventure.Thing
       return unless asset.completed
       
       completed = asset.completed()
+      return unless completed?
+      
       @drawing.os.audio.complete() if @drawingActive() and completed and not @_assetWasCompleted
       @_assetWasCompleted = completed
   
@@ -241,6 +243,19 @@ class PAA.PixelPad.Apps.Drawing.Editor extends LOI.Adventure.Thing
           {commandOrControl: true, key: AC.Keys.dash}
           {commandOrControl: true, key: AC.Keys.numMinus}
         ]
+        
+        "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom25.id()}": {shift: true, key: AC.Keys[3]}
+        "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom50.id()}": {shift: true, key: AC.Keys[2]}
+        "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom100.id()}": [
+          {key: AC.Keys[1]}
+          {shift: true, key: AC.Keys[1]}
+          {holdKey: AC.Keys.graveAccent}
+        ]
+        "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom200.id()}": {key: AC.Keys[2]}
+        "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom400.id()}": {key: AC.Keys[3]}
+        "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom800.id()}": {key: AC.Keys[4]}
+        "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom1600.id()}": {key: AC.Keys[5]}
+        "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom3200.id()}": {key: AC.Keys[6]}
         
         "#{LOI.Assets.SpriteEditor.Actions.BrushSizeIncrease.id()}": [
           {key: AC.Keys.equalSign}

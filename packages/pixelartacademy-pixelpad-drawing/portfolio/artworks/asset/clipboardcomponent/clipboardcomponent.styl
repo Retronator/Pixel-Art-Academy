@@ -1,0 +1,27 @@
+@import "{retronator:retronator-identity}/style/style.import"
+
+.pixelartacademy-pixelpad-apps-drawing-portfolio-artworks-asset-clipboardcomponent
+  absolute-cover()
+
+  .page-first
+    .asset-info
+      .name
+        input
+          width 100%
+          background none
+          border none
+
+      .properties
+        .extras
+          cursor text
+
+      .actions
+        .action
+          .button
+            &.trash-button
+              &:hover
+                color atariRed(2)
+                background atariRed(6)
+
+    .asset-placeholder
+      cursor zoom-in

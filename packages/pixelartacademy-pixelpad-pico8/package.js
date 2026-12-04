@@ -13,11 +13,14 @@ Package.describe({
 Package.onUse(function(api) {
   api.use('retronator:landsofillusions');
   api.use('retronator:pixelartacademy-pixelpad');
+  api.use('retronator:pixelartacademy-pixelpad-instructions');
   api.use('retronator:pixelartacademy-practice');
   api.use('retronator:pixelartacademy-learnmode');
 
   api.export('PixelArtAcademy');
 
   api.addComponent('pico8');
+  api.addUnstyledComponent('instructions..');
   api.addComponent('drawer..');
+  api.addFile('drawer/previousvariantsinstruction');
 });

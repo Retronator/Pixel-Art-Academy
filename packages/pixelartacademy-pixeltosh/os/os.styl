@@ -9,9 +9,14 @@
   overflow hidden
   cursor none
   transform translateX(0)
+  caret-color black
 
   *
     cursor none !important
+
+    &::selection
+      color white
+      background black
 
   .fatamorgana-interface
     .fatamorgana-menu
@@ -52,6 +57,7 @@
           .active-status
             width 11rem
             padding-left 2rem
+            flex-shrink 0
 
             &.active
               &::before

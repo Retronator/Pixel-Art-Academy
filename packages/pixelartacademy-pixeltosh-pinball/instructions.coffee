@@ -10,6 +10,8 @@ class Pinball.Instructions
       program = os.activeProgram()
       return unless program instanceof Pinball
       program
+      
+    getPinball: -> @constructor.getPinball()
     
   class @InvalidPlayfield extends @Instruction
     @id: -> "PixelArtAcademy.Pixeltosh.Programs.Pinball.Instructions.InvalidPlayfield"
@@ -48,6 +50,116 @@ class Pinball.Instructions
     
     faceClass: -> PAA.Pixeltosh.Instructions.FaceClasses.OhNo
   
+  class @SavePinballMachine extends @Instruction
+    @id: -> "PixelArtAcademy.Pixeltosh.Programs.Pinball.Instructions.SavePinballMachine"
+
+    @message: -> """
+      Your mechanical pinball machine is now complete. It's time to enter the electro-mechanical era with flippers!
+ 
+      Use the File menu to save the current version of your machine.
+    """
+
+    @initialize()
+    
+    constructor: ->
+      super arguments...
+      
+      # Activate only when pinball has been closed first so we
+      # don't immediately show the instruction upon adding a gate.
+      @pinballWasClosed = new ReactiveField false
+      
+      @_pinballClosedAutorun = Tracker.autorun (computation) =>
+        return unless PAA.LearnMode.PixelArtFundamentals.Fundamentals.Goals.Pinball.DuplicateProject.active()
+        
+        return if @getPinball()
+        computation.stop()
+        
+        @pinballWasClosed true
+    
+    destroy: ->
+      @_pinballClosedAutorun.stop()
+      
+    activeConditions: ->
+      return unless pinball = @getPinball()
+
+      # Show during the duplicate project task.
+      return unless PAA.LearnMode.PixelArtFundamentals.Fundamentals.Goals.Pinball.DuplicateProject.active()
+      
+      # Only show after pinball was closed.
+      return unless @pinballWasClosed()
+      
+      # Hide the instruction while the player is naming the machine.
+      return if pinball.os.interface.getView PAA.Pixeltosh.OS.Interface.InputDialog
+      
+      # Show when the project doesn't have a name yet.
+      return unless project = pinball.projectDocument()
+      not project.name
+
+  class @DuplicatePinballMachine extends @Instruction
+    @id: -> "PixelArtAcademy.Pixeltosh.Programs.Pinball.Instructions.DuplicatePinballMachine"
+
+    @message: -> """
+      In the File menu, use the Duplicate action to start a version with a modified layout.
+    """
+
+    @activeConditions: ->
+      return unless pinball = @getPinball()
+
+      # Show during the duplicate project task.
+      return unless PAA.LearnMode.PixelArtFundamentals.Fundamentals.Goals.Pinball.DuplicateProject.active()
+      
+      # Hide the instruction while the player is duplicating the machine.
+      return if pinball.os.interface.getView PAA.Pixeltosh.OS.Interface.InputDialog
+      
+      # Show after the project has a name.
+      return unless project = pinball.projectDocument()
+      project.name
+
+    @initialize()
+    
+  class @RemoveGobbleHoles extends @Instruction
+    @id: -> "PixelArtAcademy.Pixeltosh.Programs.Pinball.Instructions.RemoveGobbleHoles"
+
+    @message: -> """
+      Now that we have bumpers to score points, delete the gobble holes to clear the surface for playing with flippers.
+    """
+
+    @activeConditions: ->
+      return unless @getPinball()
+      
+      # Show during the remove gobble holes task.
+      PAA.LearnMode.PixelArtFundamentals.Fundamentals.Goals.Pinball.RemoveGobbleHoles.active()
+
+    @initialize()
+
+  class @OnlyLeftFlippers extends @Instruction
+    @id: -> "PixelArtAcademy.Pixeltosh.Programs.Pinball.Instructions.OnlyLeftFlippers"
+
+    @message: -> """
+      To turn a left flipper into a right one, select it and choose the Flip action from the Part menu.
+    """
+
+    @activeConditions: ->
+      return unless pinball = @getPinball()
+
+      # Wait until the player finishes placing the part before suggesting the Flip action.
+      return if pinball.editorManager()?.draggingPart()
+
+      # Suggest flipping when at least two flippers are placed and both are still left ones.
+      return unless flippers = pinball.sceneManager()?.getPartsOfType Pinball.Parts.Flipper
+      return unless flippers.length >= 2
+      
+      _.every flippers, (flipper) => not flipper.data().flipped
+      
+    @completedConditions: ->
+      return unless pinball = @getPinball()
+      
+      # The goal is achieved when there is a flipper on the board that has been flipped.
+      return unless flippers = pinball.sceneManager()?.getPartsOfType Pinball.Parts.Flipper
+      _.some flippers, (flipper) => flipper.data().flipped
+
+    @initialize()
+
   class @InvalidPartInstruction extends @Instruction
     @invalidPart: -> throw new AE.NotImplementedException "Invalid part instruction must determine the invalid part."
     
@@ -73,14 +185,8 @@ class Pinball.Instructions
       return unless pinball = @getPinball()
       
       partClassesRequiringACore = [
-        Pinball.Parts.BallSpawner
         Pinball.Parts.BallTrough
-        Pinball.Parts.Bumper
-        Pinball.Parts.Flipper
-        Pinball.Parts.Gate
         Pinball.Parts.GobbleHole
-        Pinball.Parts.Plunger
-        Pinball.Parts.SpinningTarget
       ]
       
       parts = []

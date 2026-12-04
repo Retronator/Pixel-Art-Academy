@@ -35,7 +35,7 @@ class PAA.Tutorials.Drawing.PixelArtFundamentals.Jaggies.LineWidth.ThinLines ext
     
     # The steps should show invalid pixels even where the colors will add them later.
     stepArea = @stepAreas()[0]
-    steps = stepArea.steps()
+    steps = stepArea._steps
     
     steps[0].options.canCompleteWithExtraPixels = true
     steps[1].options.hasPixelsWhenInactive = false
@@ -120,6 +120,6 @@ class PAA.Tutorials.Drawing.PixelArtFundamentals.Jaggies.LineWidth.ThinLines ext
     
     @activeDisplayState: ->
       # We only have markup without a message.
-      PAA.PixelPad.Systems.Instructions.DisplayState.Hidden
+      PAA.PixelPad.Systems.Instructions.DisplayStates.Hidden
     
     @initialize()

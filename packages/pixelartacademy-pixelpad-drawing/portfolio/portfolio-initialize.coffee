@@ -24,14 +24,18 @@ class PAA.PixelPad.Apps.Drawing.Portfolio extends PixelArtAcademy.PixelPad.Apps.
     
   onCreated: ->
     super arguments...
+    
+    @editAssetsProvider = new @constructor.EditAssetsProvider @
 
     sectionLocations =
-      tutorial: new PAA.Practice.Tutorials.Drawing
-      challenge: new PAA.Practice.Challenges.Drawing
-      project: new PAA.Practice.Project.Workbench
+      tutorial: PAA.Practice.Tutorials.Drawing
+      challenge: PAA.Practice.Challenges.Drawing
+      project: PAA.Practice.Project.Workbench
     
     for sectionThingName, sectionLocation of sectionLocations
       do (sectionThingName, sectionLocation) =>
+        # Note: We don't want to use _.arraysHaveSameValues for equality since
+        # folder things can change without a change in folder instance.
         sectionThings = new ComputedField =>
           # Get things from the section location. Note: we expect things to be instances, so
           # they have to be added as instances in the workbench scene, and not as classes.
@@ -39,105 +43,18 @@ class PAA.PixelPad.Apps.Drawing.Portfolio extends PixelArtAcademy.PixelPad.Apps.
             location: sectionLocation
           
           currentSituation.things()
-        ,
-          (a, b) =>
-            _.isArray(a) and _.isArray(b) and a.length is b.length and _.intersection(a, b).length is a.length
         
+        groupsProvider = Tracker.nonreactive => new @constructor.GroupsProvider sectionThings, 0
+
         section =
           nameKey: @constructor.Sections["#{_.upperFirst sectionThingName}s"]
-          groups: @_createGroupsField sectionThings, 0
+          groupsProvider: groupsProvider
+          groups: groupsProvider.groups
           isSection: true
 
         @["#{sectionThingName}sSection"] = section
   
-    # Create artwork assets.
-    @_artworkAssets = {}
-    @_artworkAssetsDependency = new Tracker.Dependency
-  
-    @_artworkIds = new ComputedField =>
-      return [] unless artworks = PAA.PixelPad.Apps.Drawing.state 'artworks'
-      artwork.artworkId for artwork in artworks
-  
-    @_artworksDictionary = new AE.ReactiveDictionary =>
-      artworkIds = @_artworkIds()
-      dictionary = {}
-      
-      PADB.Artwork.documents.find(_id: $in: artworkIds).forEach (artwork) =>
-        dictionary[artwork._id] = dictionary
-  
-      dictionary
-    ,
-      added: (id) =>
-        @_artworkAssets[id] = new PAA.PixelPad.Apps.Drawing.Portfolio.ArtworkAsset id
-        @_artworkAssetsDependency.changed()
-  
-      removed: (id) =>
-        @_artworkAssets[id].destroy()
-        delete @_artworkAssets[id]
-        @_artworkAssetsDependency.changed()
-    
-    # Create WIP artworks group.
-    @_newArtworkAsset = new PAA.PixelPad.Apps.Drawing.Portfolio.NewArtwork
-    @_importArtworkAsset = new PAA.PixelPad.Apps.Drawing.Portfolio.ImportArtwork
-
-    @_wipArtworksGroup =
-      index: 0
-      name: => "Work in progress"
-      assets: new ComputedField =>
-        assets = []
-        
-        # Get all WIP artworks.
-        @_artworkAssetsDependency.depend()
-        
-        artworkIds = @_artworkIds()
-        
-        wipArtworks = PADB.Artwork.documents.fetch
-          _id: $in: artworkIds
-          wip: true
-        ,
-          sort:
-            startDate: 1
-          
-        for artwork, assetIndex in wipArtworks
-          do (artwork, assetIndex) =>
-            return unless asset = @_artworkAssets[artwork._id]
-          
-            assets.push
-              _id: asset.urlParameter()
-              index: assetIndex
-              asset: asset
-              scale: => @_assetScale asset
-  
-        if PAA.PixelPad.Apps.Drawing.canCreateArtworks()
-          assets.push
-            _id: @_newArtworkAsset.urlParameter()
-            index: assets.length
-            asset: @_newArtworkAsset
-            scale: => 1
-  
-          # TODO: Enable uploading of artworks.
-          ###
-          assets.push
-            _id: @_importArtworkAsset.urlParameter()
-            index: assets.length
-            asset: @_importArtworkAsset
-            scale: => 1
-          ###
-  
-        assets
-        
-    @artworksSection =
-      nameKey: @constructor.Sections.Artworks
-      isSection: true
-      groups: =>
-        groups = []
-  
-        if @_wipArtworksGroup.assets().length
-          groups.push @_wipArtworksGroup
-          
-        # TODO: Fetch all artworks.
-    
-        groups
+    @artworksSection = Tracker.nonreactive => new @constructor.Artworks.Section
   
     @sections = new ComputedField =>
       sections = []
@@ -150,7 +67,7 @@ class PAA.PixelPad.Apps.Drawing.Portfolio extends PixelArtAcademy.PixelPad.Apps.
       # If the active section is not present anymore, close the section.
       if @activeSection and not @activeSection() in sections
         @activeSection null
-        @activeGroup null
+        @activeGroups []
         @hoveredAsset null
         @lastHoveredAsset null
 
@@ -160,10 +77,7 @@ class PAA.PixelPad.Apps.Drawing.Portfolio extends PixelArtAcademy.PixelPad.Apps.
       sections
 
     @activeSection = new ReactiveField null, (a, b) => a is b
-    @activeGroups = new ReactiveField [], (a, b) =>
-      return false if a.length isnt b.length
-      return false for group, index in a when group isnt b[index]
-      true
+    @activeGroups = new ReactiveField [], _.arraysHaveSameValues
 
     # Clear stale active groups.
     @autorun (computation) =>
@@ -177,10 +91,8 @@ class PAA.PixelPad.Apps.Drawing.Portfolio extends PixelArtAcademy.PixelPad.Apps.
       
       for activeGroup, activeGroupIndex in activeGroups
         currentGroups = newGroups
-        newGroups = newGroups[activeGroup.index].groups?()
-      
-        if activeGroup in currentGroups
-          continue
+        newGroups = newGroups[activeGroup.index]?.groups?()
+        continue if activeGroup in currentGroups
   
         # See if we can find a group with the same name.
         name = activeGroup.name()
@@ -202,6 +114,54 @@ class PAA.PixelPad.Apps.Drawing.Portfolio extends PixelArtAcademy.PixelPad.Apps.
     @hoveredAsset = new ReactiveField null, (a, b) => a is b
     @lastHoveredAsset = new ReactiveField null, (a, b) => a is b
     @activeAsset = new ReactiveField null, (a, b) => a is b
+    @waitingAsset = new ReactiveField null, (a, b) => a is b
+
+    # Animate newly created assets.
+    @_lastGroupAssets = null
+    
+    @autorun (computation) =>
+      # Clear last assets when an assets group has changed.
+      activeGroups = @activeGroups()
+      group = _.last(activeGroups)
+      assets = group?.assets?()
+
+      unless assets
+        @_lastGroupAssets = null
+        return
+        
+      unless @_lastGroupAssets?.group is group
+        @_lastGroupAssets =
+          group: group
+          assets: assets
+      
+      # See if a new asset was added.
+      newAssets = _.difference assets, @_lastGroupAssets.assets
+      @_lastGroupAssets.assets = assets
+      return unless newAssets.length
+      
+      Meteor.clearTimeout @_revealTimeout
+      @waitingAsset _.last newAssets
+    
+    @autorun (computation) =>
+      return unless waitingAsset = @waitingAsset()
+      
+      if activeAsset = @activeAsset()
+        # If the waiting asset became active, don't do the reveal.
+        @waitingAsset null if activeAsset is waitingAsset
+        
+        # Wait until there's no active asset (we're not on the clipboard anymore).
+        return
+        
+      # Reset last hovered asset so that the current asset animates behind others (in its default state).
+      # Otherwise setting the new last asset in the next step will make it jump without user interaction.
+      @lastHoveredAsset null
+      
+      # Reveal the asset after transitions.
+      @_revealTimeout = Meteor.setTimeout =>
+        @lastHoveredAsset waitingAsset
+        @waitingAsset null
+      ,
+        750
 
     # Determine the active section, group, and asset based on the URL.
     @autorun (computation) =>
@@ -217,6 +177,13 @@ class PAA.PixelPad.Apps.Drawing.Portfolio extends PixelArtAcademy.PixelPad.Apps.
             @activeGroups result.groups
             @activeAsset result.asset
             return
+            
+    # Set the selected assets provider index if there's an active assets provider.
+    @autorun (computation) =>
+      return unless lastActiveGroup = _.last @activeGroups()
+
+      if activeAssetsProviderData = lastActiveGroup.activeAssetsProvider?()
+        lastActiveGroup.selectedAssetsProviderIndex activeAssetsProviderData.index
 
     # Displayed asset retains its value until another asset gets activated
     @displayedAsset = new ReactiveField null, (a, b) => a is b
@@ -347,81 +314,33 @@ class PAA.PixelPad.Apps.Drawing.Portfolio extends PixelArtAcademy.PixelPad.Apps.
     super arguments...
     
     $(document).off '.pixelartacademy-pixelpad-apps-drawing-portfolio'
-    
-    @_artworksDictionary.stop()
-    @_newArtworkAsset.destroy()
-    @_importArtworkAsset.destroy()
   
-  _createGroupsField: (sectionThingsProvider, level) ->
-    new ComputedField =>
-      groups = []
-
-      # Get section things and separate folders of things from them.
-      sectionThings = sectionThingsProvider()
-      folders = _.remove sectionThings, (sectionThing) => sectionThing instanceof PAA.PixelPad.Apps.Drawing.Portfolio.Folder
-      
-      # Turn things into groups.
-      groupIndex = 0
-      
-      for sectionThing in sectionThings
-        do (sectionThing) =>
-          assets = new ComputedField =>
-            for asset, assetIndex in sectionThing.assets() when asset.urlParameter()
-              do (asset, assetIndex) =>
-                _id: asset.urlParameter()
-                index: assetIndex
-                asset: asset
-                scale: => @_assetScale asset
-          
-          groups.push
-            level: level
-            thing: sectionThing
-            index: groupIndex
-            name: => sectionThing.fullName()
-            noAssetsInstructions: => sectionThing.noAssetsInstructions?()
-            assets: assets
-            content: => sectionThing.content?()
-          
-          groupIndex++
-      
-      # Turn folders into groups, merged by folder ID.
-      folderInstancesById = {}
-      
-      for folder in folders
-        folderInstancesById[folder.id()] ?= []
-        folderInstancesById[folder.id()].push folder
-        
-      for folderId, folderInstances of folderInstancesById
-        do (folderInstances) =>
-          # We join the contents of all instances together.
-          folderThings = new ComputedField => _.flatten (folderInstance.things for folderInstance in folderInstances)
-          
-          # We take the first instance to act as the provider of the information for this group.
-          folder = folderInstances[0]
-
-          do (folder) =>
-            groups.push
-              level: level
-              index: groupIndex
-              name: => folder.displayName()
-              groups: @_createGroupsField folderThings, level + 1
-        
-          groupIndex++
-      
-      groups
+    @tutorialsSection.groupsProvider.destroy()
+    @challengesSection.groupsProvider.destroy()
+    @projectsSection.groupsProvider.destroy()
+    @artworksSection.destroy()
+    
+    @constructor.AssetData.destroy()
+    @constructor.AssetsProviderData.destroy()
   
   _searchGroupForAssetWithUrlParameter: (group, urlParameter, currentGroups) ->
-    if group.assets
-      for assetData in group.assets()
-        if assetData.asset.urlParameter() is urlParameter
-          return {
-            groups: currentGroups
-            asset: assetData
-          }
+    return result if result = @_searchAssetsForAssetWithUrlParameter group.assets?(), urlParameter, currentGroups
+    
+    if activeAssetsProvider = group.activeAssetsProvider?()
+      return result if result = @_searchAssetsForAssetWithUrlParameter activeAssetsProvider.assets(), urlParameter, currentGroups
       
     if group.groups
       for group in group.groups()
-        if result = @_searchGroupForAssetWithUrlParameter group, urlParameter, [currentGroups..., group]
-          return result
+        return result if result = @_searchGroupForAssetWithUrlParameter group, urlParameter, [currentGroups..., group]
       
     null
+    
+  _searchAssetsForAssetWithUrlParameter: (assets, urlParameter, currentGroups) ->
+    return unless assets
+    
+    for assetData in assets
+      if assetData.asset.urlParameter() is urlParameter
+        return {
+          groups: currentGroups
+          asset: assetData
+        }

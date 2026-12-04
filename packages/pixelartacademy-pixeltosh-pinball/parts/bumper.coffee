@@ -54,11 +54,12 @@ class Pinball.Parts.Bumper extends Pinball.Part
       ballPositionY = sceneManager.ballPositionY()
       
       properties = @extraShapeProperties()
-      
-      Pinball.Part.Avatar.Extrusion.detectShape shape.pixelArtEvaluation,
+      towerTriggerProperties =
         height: ballPositionY * 3
         flipped: properties.flipped
         positionY: ballPositionY * 3
+
+      Pinball.Part.Avatar.Extrusion.detectShape shape.pixelArtEvaluation, towerTriggerProperties, shape.splines
         
     @towerTriggerCollider = new AE.LiveComputedField =>
       return if @data().active
@@ -352,12 +353,14 @@ class Pinball.Parts.Bumper extends Pinball.Part
     ringPhysicsObject.setPosition _displacedRingPosition
 
   class @Shape extends Pinball.Part.Avatar.TriangleMesh
-    @detectShape: (pixelArtEvaluation, properties) ->
+    @requiresSplines: -> true
+
+    @detectShape: (pixelArtEvaluation, properties, splines) ->
       return unless pixelArtEvaluation.layers[0].cores.length
       
-      new @ pixelArtEvaluation, properties
+      new @ pixelArtEvaluation, properties, splines
       
-    constructor: (@pixelArtEvaluation, @properties) ->
+    constructor: (@pixelArtEvaluation, @properties, @splines) ->
       super arguments...
       
       individualGeometryData = []
@@ -380,10 +383,9 @@ class Pinball.Parts.Bumper extends Pinball.Part
           topBoundaries.push topBoundary
           
         topPolygon = new AP.PolygonWithHoles topBoundaries
-        topPolygonWithoutHoles = topPolygon.getPolygonWithoutHoles()
         individualGeometryData.push @constructor._createExtrudedVerticesAndIndices topPolygon.boundaries,  -ballPositionY, 0, @properties.flipped
-        individualGeometryData.push @constructor._createPolygonVerticesAndIndices topPolygonWithoutHoles, 0, 1
-        individualGeometryData.push @constructor._createPolygonVerticesAndIndices topPolygonWithoutHoles, -ballPositionY, -1
+        individualGeometryData.push @constructor._createPolygonVerticesAndIndices topPolygon, 0, 1
+        individualGeometryData.push @constructor._createPolygonVerticesAndIndices topPolygon, -ballPositionY, -1
         
         towerPolygon = topPolygon.getInsetPolygon towerTaperDistance
         

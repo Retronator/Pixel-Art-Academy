@@ -1,0 +1,28 @@
+@import "{retronator:retronator-identity}/style/style.import"
+
+.pixelartacademy-pixelpad-apps-drawing-portfolio-artworks-asset-portfoliocomponent
+  position absolute
+  bottom 0
+  right 0
+  box-sizing content-box
+  background atariGray(6)
+  box-shadow 0 0 5rem rgba(atariGray(0), 0.2)
+  pointer-events initial
+
+  &.canvas-border
+    border 6rem solid atariGray(6)
+
+  &.smooth-scaling
+    .landsofillusions-assets-components-bitmapimage
+      canvas
+        image-rendering auto
+
+  .landsofillusions-assets-components-bitmapimage
+    absolute-cover()
+
+    .canvas
+      width 100% !important
+      height 100% !important
+
+  .image
+    absolute-cover()

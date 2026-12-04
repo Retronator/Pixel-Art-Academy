@@ -119,7 +119,7 @@ class PAA.PixelPad.Apps.Drawing.Editor.Desktop extends PAA.PixelPad.Apps.Drawing
           handleView viewId, anyToolIsAvailable
 
     @autorun (computation) =>
-      pico8Cartridge = @displayedAsset()?.project?.pico8Cartridge?
+      pico8Cartridge = @displayedAsset()?.assetsProvider?.project?.pico8Cartridge?
       handleView PAA.PixelPad.Apps.Drawing.Editor.Desktop.Pico8.id(), pico8Cartridge
     
     @autorun (computation) =>
@@ -166,13 +166,36 @@ class PAA.PixelPad.Apps.Drawing.Editor.Desktop extends PAA.PixelPad.Apps.Drawing
       toolboxViewIndex = _.findIndex views, (view) => view.type is FM.Toolbox.id()
       
       tools = [
-        LOI.Assets.Editor.Tools.Arrow.id()
+        LOI.Assets.SpriteEditor.Tools.Arrow.id()
       ]
   
       tools.push toolId for toolId, toolKey of toolRequirements when @toolIsAvailable toolKey
   
       Tracker.nonreactive => applicationAreaData.set "views.#{toolboxViewIndex}.tools", tools
   
+    @autorun (computation) =>
+      return unless @interface.isCreated()
+      applicationAreaData = @interface.currentApplicationAreaData()
+      views = applicationAreaData.get 'views'
+      menuViewIndex = _.findIndex views, (view) => view.type is FM.Menu.id()
+      return unless menuViewIndex > -1
+      
+      actions = [
+        PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Focus.id()
+      ]
+      
+      LineWidth = PAA.Tutorials.Drawing.PixelArtFundamentals.Jaggies.LineWidth
+      
+      if @activeAsset() instanceof LineWidth.LineWidth or LineWidth.isAssetCompleted LineWidth.LineWidth
+        actions.push LOI.Assets.SpriteEditor.Actions.BrushSizeIncrease.id()
+        actions.push LOI.Assets.SpriteEditor.Actions.BrushSizeDecrease.id()
+        
+      else
+        # Reset the brush size back to 1 since the player can't change it.
+        Tracker.nonreactive => @interface.getHelper(LOI.Assets.SpriteEditor.Helpers.Brush).setDiameter 1
+      
+      Tracker.nonreactive => applicationAreaData.set "views.#{menuViewIndex}.items", actions
+    
     historyActionRequirements =
       "#{LOI.Assets.Editor.Actions.Undo.id()}": PAA.Practice.Software.Tools.ToolKeys.Undo
       "#{LOI.Assets.Editor.Actions.Redo.id()}": PAA.Practice.Software.Tools.ToolKeys.Redo
@@ -191,6 +214,14 @@ class PAA.PixelPad.Apps.Drawing.Editor.Desktop extends PAA.PixelPad.Apps.Drawing
     zoomActionRequirements =
       "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.ZoomIn.id()}": PAA.Practice.Software.Tools.ToolKeys.Zoom
       "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.ZoomOut.id()}": PAA.Practice.Software.Tools.ToolKeys.Zoom
+      "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom25.id()}": PAA.Practice.Software.Tools.ToolKeys.Zoom
+      "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom50.id()}": PAA.Practice.Software.Tools.ToolKeys.Zoom
+      "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom100.id()}": PAA.Practice.Software.Tools.ToolKeys.Zoom
+      "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom200.id()}": PAA.Practice.Software.Tools.ToolKeys.Zoom
+      "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom400.id()}": PAA.Practice.Software.Tools.ToolKeys.Zoom
+      "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom800.id()}": PAA.Practice.Software.Tools.ToolKeys.Zoom
+      "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom1600.id()}": PAA.Practice.Software.Tools.ToolKeys.Zoom
+      "#{PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Zoom3200.id()}": PAA.Practice.Software.Tools.ToolKeys.Zoom
 
     @autorun (computation) =>
       return unless @interface.isCreated()
@@ -385,7 +416,7 @@ class PAA.PixelPad.Apps.Drawing.Editor.Desktop extends PAA.PixelPad.Apps.Drawing
     true
 
   defaultInterfaceData: ->
-    activeToolId = LOI.Assets.Editor.Tools.Arrow.id()
+    activeToolId = LOI.Assets.SpriteEditor.Tools.Arrow.id()
   
     components =
       "#{_.snakeCase PAA.PixelPad.Apps.Drawing.Editor.Desktop.PixelCanvas.id()}":
@@ -397,11 +428,7 @@ class PAA.PixelPad.Apps.Drawing.Editor.Desktop extends PAA.PixelPad.Apps.Drawing
       
     views = [
       type: FM.Menu.id()
-      items: [
-        PAA.PixelPad.Apps.Drawing.Editor.Desktop.Actions.Focus.id()
-        LOI.Assets.SpriteEditor.Actions.BrushSizeIncrease.id()
-        LOI.Assets.SpriteEditor.Actions.BrushSizeDecrease.id()
-      ]
+      items: []
     ,
       type: FM.Toolbox.id()
       tools: []

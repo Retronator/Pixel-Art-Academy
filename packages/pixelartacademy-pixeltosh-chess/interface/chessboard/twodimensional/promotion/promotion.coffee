@@ -11,7 +11,9 @@ class Chess.Interface.Chessboard.TwoDimensional.Promotion extends AM.Component
 
     @chessboard = @ancestorComponentOfType Chess.Interface.Chessboard.TwoDimensional
     
-    @chessboard.chess.gameManager().assertDrawnPieces Chess.Piece.PromotionTypes, Chess.Piece.Colors.White
+    unless @chessboard.chess.gameManager().assertDrawnPieces Chess.Piece.PromotionTypes, Chess.Piece.Colors.White
+      # Cancel promotion so that the error doesn't get triggered again.
+      @chessboard.cancelPromotion()
   
   pieces: ->
     promotionInfo = @data()

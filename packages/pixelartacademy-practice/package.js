@@ -28,6 +28,18 @@ Package.onUse(function(api) {
   api.export('PixelArtAcademy');
 
   api.addFile('practice');
+  api.addFile('thing');
+  api.addFile('assetsprovider');
+  api.addFile('assetsproviderthing');
+  api.addFile('asset');
+
+  // Assets
+
+  api.addFile('assets/bitmap..');
+  api.addComponent('assets/bitmap/portfoliocomponent..');
+  api.addComponent('assets/bitmap/clipboardcomponent..');
+  api.addFile('assets/bitmap/clipboardcomponent/previewinfomixin');
+  api.addUnstyledComponent('assets/bitmap/briefcomponent..');
 
   // Journal
 
@@ -89,16 +101,14 @@ Package.onUse(function(api) {
   api.addServerFile('project/subscriptions-server');
 
   api.addFile('project/thing');
+  api.addFile('project/assetsprovider');
   api.addFile('project/workbench');
-  api.addFile('project/asset');
-
-  api.addFile('project/assets/bitmap..');
-  api.addComponent('project/assets/bitmap/portfoliocomponent..');
-  api.addComponent('project/assets/bitmap/clipboardcomponent..');
-  api.addFile('project/assets/bitmap/clipboardcomponent/previewinfomixin');
-  api.addUnstyledComponent('project/assets/bitmap/briefcomponent..');
 
   api.addFile('project/migrations/0000-projectthings');
+  api.addFile('project/migrations/0001-publicpath');
+  api.addFile('project/migrations/0002-repairprojectthings');
+  api.addFile('project/migrations/0003-removeemptyinvasiondocuments');
+  api.addFile('project/migrations/0004-removeemptypinballdocuments');
 
   // Challenges
 
@@ -140,6 +150,7 @@ Package.onUse(function(api) {
 
   api.addFile('tutorials/drawing/assets/tutorialbitmap/steps/pathstep..');
   api.addFile('tutorials/drawing/assets/tutorialbitmap/steps/pathstep/path');
+  api.addFile('tutorials/drawing/assets/tutorialbitmap/steps/pathstep/pathstep-solve');
 
   // Software
 
@@ -153,6 +164,7 @@ Package.onUse(function(api) {
   // Pixel art evaluation
 
   api.addFile('pixelartevaluation..')
+  api.addFile('pixelartevaluation/pixelsmap')
   api.addFile('pixelartevaluation/layer')
   api.addFile('pixelartevaluation/core')
   api.addFile('pixelartevaluation/pixel')

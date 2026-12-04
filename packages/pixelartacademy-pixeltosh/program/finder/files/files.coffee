@@ -15,7 +15,12 @@ class PAA.Pixeltosh.Programs.Finder.Files extends AM.Component
   
   selectedClass: ->
     file = @currentData()
-    'selected' if @finder.selectedPath() is file.path()
+    
+    if selectedFileId = @finder.selectedFileId()
+      'selected' if selectedFileId is file.id()
+    
+    else if selectedFolderPath = @finder.selectedFolderPath()
+      'selected' if selectedFolderPath is file.path()
 
   events: ->
     super(arguments...).concat
@@ -24,7 +29,7 @@ class PAA.Pixeltosh.Programs.Finder.Files extends AM.Component
  
   onPointerDownFileButton: (event) ->
     file = @currentData()
-    @finder.selectPath file.path()
+    @finder.selectFile file
   
   onDoubleClickFileButton: (event) ->
     @os.interface.getOperator(PAA.Pixeltosh.Programs.Finder.Actions.Open).execute()

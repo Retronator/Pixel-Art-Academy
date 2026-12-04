@@ -1,3 +1,4 @@
+AC = Artificial.Control
 LOI = LandsOfIllusions
 PAA = PixelArtAcademy
 
@@ -39,20 +40,13 @@ class PAA.Tutorials.Drawing.PixelArtTools.Helpers.Lines extends PAA.Practice.Tut
     # Allow steps to complete with extra pixels so that we can show only line ends, but continue with a line drawn.
     stepArea = @stepAreas()[0]
     
-    for step, stepIndex in stepArea.steps() when stepIndex in [1, 2]
+    for step, stepIndex in stepArea._steps when stepIndex in [1, 2]
       step.options.canCompleteWithExtraPixels = true
       
   Asset = @
   
-  class @StepInstruction extends PAA.Tutorials.Drawing.Instructions.Instruction
-    @stepNumber: -> throw new AE.NotImplementedException "Instruction step must provide the step number."
+  class @StepInstruction extends PAA.Tutorials.Drawing.Instructions.StepInstruction
     @assetClass: -> Asset
-    
-    @activeConditions: ->
-      return unless asset = @getActiveAsset()
-      
-      # Show with the correct step.
-      asset.stepAreas()[0].activeStepIndex() is @stepNumber() - 1
 
   class @Tool extends PAA.Tutorials.Drawing.Instructions.Instruction
     @id: -> "#{Asset.id()}.Tool"
@@ -122,6 +116,19 @@ class PAA.Tutorials.Drawing.PixelArtTools.Helpers.Lines extends PAA.Practice.Tut
     
     @initialize()
   
+    markup: ->
+      keyboardState = AC.Keyboard.getState()
+      return if keyboardState.isKeyDown AC.Keys.shift
+      
+      textBase = Markup.textBase()
+      
+      [
+        text: _.extend {}, textBase,
+          position:
+            x: 13.5, y: 16, origin: TextOriginPosition.BottomCenter
+          value: "hold\nshift"
+      ]
+
   class @LineSequence extends @StepInstruction
     @id: -> "#{Asset.id()}.LineSequence"
     @stepNumber: -> 3

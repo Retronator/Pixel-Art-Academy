@@ -4,9 +4,10 @@ AM = Artificial.Mummification
 PAA = PixelArtAcademy
 LOI = LandsOfIllusions
 
-class PAA.Practice.Tutorials.Drawing.Assets.TutorialBitmap extends PAA.Practice.Project.Asset.Bitmap
+class PAA.Practice.Tutorials.Drawing.Assets.TutorialBitmap extends PAA.Practice.Asset.Bitmap
   # stepAreas: an array of areas that keep track of step progression
   #   activeStepIndex: the index of the currently active step
+  #   completed: boolean whether the final step has been completed
   #   referenceUrl: optional url of the reference chosen to be drawn in this step area
 
   # Id used for the source of versioning actions.
@@ -50,7 +51,7 @@ class PAA.Practice.Tutorials.Drawing.Assets.TutorialBitmap extends PAA.Practice.
   constructor: ->
     super arguments...
     
-    @tutorial = @project
+    @tutorial = @assetsProvider
 
     # Create bitmap automatically if it is not present.
     @_createBitmapAutorun = Tracker.autorun (computation) =>
@@ -72,13 +73,15 @@ class PAA.Practice.Tutorials.Drawing.Assets.TutorialBitmap extends PAA.Practice.
       asset = _.find assets, (asset) => asset.id is @id()
       storedCompleted = asset?.completed
       
-      return storedCompleted unless @_isActiveInEditor(true) and @initialized()
+      return storedCompleted unless @isActiveDrawingInEditor() and @initialized()
       
       stepAreas = @stepAreas()
-      return unless stepAreas.length
+      return storedCompleted unless stepAreas.length
       
       for stepArea in stepAreas
-        return false unless stepArea.completed()
+        completed = stepArea.completed()
+        return storedCompleted unless completed?
+        return false unless completed
       
       true
       
@@ -205,12 +208,7 @@ class PAA.Practice.Tutorials.Drawing.Assets.TutorialBitmap extends PAA.Practice.
       
       # Resources are loaded, create tutorial steps.
       Tracker.nonreactive => @initializeSteps()
-    
-  getAssetData: ->
-    assetsData = @tutorial.assetsData()
-    assetId = @id()
-    
-    _.find assetsData, (assetData) => assetData.id is assetId
+      stepArea.initialize() for stepArea in @stepAreas()
     
   setAssetData: (assetData) ->
     assetsData = @tutorial.assetsData()
@@ -255,17 +253,33 @@ class PAA.Practice.Tutorials.Drawing.Assets.TutorialBitmap extends PAA.Practice.
   maxClipboardScale: -> @constructor.maxClipboardScale?()
 
   solve: ->
-    @_afterInitialization =>
-      stepArea.solve() for stepArea in @stepAreas()
+    await new Promise (resolve) =>
+      @_initializeIfNeeded()
+      
+      Tracker.autorun (computation) =>
+        return unless @initialized()
+        computation.stop()
+        resolve()
+    
+    unless @stepAreas().length
+      # Choose a random reference.
+      if @displayRandomReference()
+        await new Promise (resolve) =>
+          Tracker.autorun (computation) =>
+            return unless @stepAreas().length
+            computation.stop()
+            resolve()
+    
+    for stepArea in @stepAreas()
+      await stepArea.solve()
     
   solveAndComplete: ->
-    @_afterInitialization =>
-      @solve()
-      
-      assets = @tutorial.state 'assets'
-      asset = _.find assets, (asset) => asset.id is @id()
-      asset.completed = true
-      @tutorial.state 'assets', assets
+    await @solve()
+    
+    assets = @tutorial.state 'assets'
+    asset = _.find assets, (asset) => asset.id is @id()
+    asset.completed = true
+    @tutorial.state 'assets', assets
   
   hasGoalPixel: (x, y) ->
     return unless @initialized()
